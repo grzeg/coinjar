@@ -1,4 +1,10 @@
-import { dayOfMonth, isDateKey, monthKeyOf, toDateKey } from './date-key.js';
+import {
+  dayOfMonth,
+  formatDateKey,
+  isDateKey,
+  monthKeyOf,
+  toDateKey,
+} from './date-key.js';
 
 describe('isDateKey', () => {
   it.each(['2026-09-24', '2028-02-29', '2026-12-31'])('accepts %j', (value) => {
@@ -33,5 +39,12 @@ describe('monthKeyOf / dayOfMonth', () => {
     expect(monthKeyOf('2026-09-24')).toBe('2026-09');
     expect(dayOfMonth('2026-09-24')).toBe(24);
     expect(dayOfMonth('2026-09-01')).toBe(1);
+  });
+});
+
+describe('formatDateKey', () => {
+  it('formats a date key the Polish way', () => {
+    expect(formatDateKey('2026-09-24')).toBe('24.09.2026');
+    expect(formatDateKey('2026-01-05')).toBe('05.01.2026');
   });
 });

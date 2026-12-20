@@ -252,7 +252,8 @@ export function createSeed(today: Date): SeedData {
         const [min, max] = range;
         transactions.push({
           id: seededId(nextTransactionId++),
-          date: dateOf(1 + Math.floor(random() * 28)),
+          // Spread over the days that already happened in that month.
+          date: dateOf(1 + Math.floor(random() * lastDay)),
           amount: min + Math.floor(random() * (max - min + 1)),
           categoryId: category.id,
         });

@@ -1,9 +1,11 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
+import { http, HttpResponse } from 'msw/http';
 import type { ReactNode } from 'react';
 import { createTestApi } from '../testing/test-api';
 import {
   useCreateTransaction,
+  useDeleteTransaction,
   useTransactions,
 } from './transactions/transactions-queries';
 import { useCategories } from './categories/categories-queries';
@@ -56,5 +58,89 @@ describe('query hooks', () => {
     await waitFor(() =>
       expect(result.current.list.data?.length).toBe(before + 1),
     );
+  });
+
+  describe('optimistic updates', () => {
+    afterEach(() => server.resetHandlers());
+
+    // The response is held back until `release()`, so the test can look at the
+    // optimistic state while the request is still in flight.
+    function failWith500(method: 'post' | 'delete', path: string) {
+      let release: () => void = () => undefined;
+      const gate = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      server.use(
+        http[method](path, async () => {
+          await gate;
+          return HttpResponse.json({ message: 'boom' }, { status: 500 });
+        }),
+      );
+      return release;
+    }
+
+    it('shows a created transaction before the API answers, then rolls back on failure', async () => {
+      const release = failWith500('post', '*/api/transactions');
+      const { result } = renderHook(
+        () => ({
+          list: useTransactions('2026-09'),
+          create: useCreateTransaction(),
+        }),
+        { wrapper: wrapper() },
+      );
+      await waitFor(() => expect(result.current.list.isSuccess).toBe(true));
+      const before = result.current.list.data?.length ?? 0;
+      const leafId = db.state.transactions[0]?.categoryId;
+      if (!leafId) throw new Error('seed changed');
+
+      act(() => {
+        result.current.create.mutate({
+          date: '2026-09-24',
+          amount: 999,
+          categoryId: leafId,
+        });
+      });
+
+      // Optimistic: visible while the request is still in flight.
+      await waitFor(() =>
+        expect(result.current.list.data?.length).toBe(before + 1),
+      );
+      // Failure: rolled back.
+      release();
+      await waitFor(() => expect(result.current.create.isError).toBe(true));
+      await waitFor(() =>
+        expect(result.current.list.data?.length).toBe(before),
+      );
+    });
+
+    it('removes a transaction at once and restores it when the delete fails', async () => {
+      const release = failWith500('delete', '*/api/transactions/:id');
+      const { result } = renderHook(
+        () => ({
+          list: useTransactions('2026-09'),
+          remove: useDeleteTransaction(),
+        }),
+        { wrapper: wrapper() },
+      );
+      await waitFor(() => expect(result.current.list.isSuccess).toBe(true));
+      const target = result.current.list.data?.[0];
+      if (!target) throw new Error('seed changed');
+      const before = result.current.list.data?.length ?? 0;
+
+      act(() => {
+        result.current.remove.mutate(target.id);
+      });
+
+      await waitFor(() =>
+        expect(result.current.list.data?.length).toBe(before - 1),
+      );
+      release();
+      await waitFor(() => expect(result.current.remove.isError).toBe(true));
+      await waitFor(() =>
+        expect(result.current.list.data?.some((t) => t.id === target.id)).toBe(
+          true,
+        ),
+      );
+    });
   });
 });
