@@ -10,6 +10,7 @@
     ]
   },
   "dependencies": {
+    "@coinjar/budget-data-access": "workspace:*",
     "@coinjar/budget-feature-categories": "workspace:*",
     "@coinjar/budget-feature-daily-grid": "workspace:*",
     "@coinjar/budget-feature-dashboard": "workspace:*",

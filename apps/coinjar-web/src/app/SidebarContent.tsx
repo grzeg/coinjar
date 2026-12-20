@@ -14,6 +14,7 @@ import { MonthSwitcher } from '@coinjar/shared-ui';
 import { addMonths, formatMonthLabel } from '@coinjar/shared-util';
 import type { ReactNode } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router';
+import { env } from '../env';
 import { messages } from './messages';
 import { ThemeModeToggle } from './ThemeModeToggle';
 
@@ -149,6 +150,15 @@ export function SidebarContent({ month, onNavigate }: SidebarContentProps) {
           {renderLinks(otherLinks)}
         </List>
       </Box>
+
+      {env.VITE_ENABLE_MSW ? (
+        <Typography
+          variant="caption"
+          sx={{ px: 0.5, color: 'sidebar.textMuted' }}
+        >
+          {messages.demoNotice}
+        </Typography>
+      ) : null}
 
       <ThemeModeToggle />
     </Box>

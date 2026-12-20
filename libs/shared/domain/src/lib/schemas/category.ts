@@ -18,3 +18,13 @@ export const categorySchema = z.object({
     .optional(),
 });
 export type Category = z.infer<typeof categorySchema>;
+
+/** Payload for creating a category: the id is assigned by the API. */
+export const newCategorySchema = categorySchema.omit({ id: true });
+export type NewCategory = z.infer<typeof newCategorySchema>;
+
+/** Partial update (rename, archive, reorder, recolour). Type and parent never change. */
+export const categoryPatchSchema = newCategorySchema
+  .pick({ name: true, order: true, archived: true, color: true })
+  .partial();
+export type CategoryPatch = z.infer<typeof categoryPatchSchema>;
