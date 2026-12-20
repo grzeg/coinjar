@@ -1,13 +1,19 @@
 # CLAUDE.md — CoinJar
 
-**CoinJar** is a household budget app built as a practice project.
+**CoinJar** is a personal toolbox of finance apps in one Nx monorepo. Three apps are planned, built **one at a time, in this order**:
+
+1. `coinjar-web`: household budget (replaces an Excel spreadsheet). **In progress; finish it first.**
+2. `kpir-web`: KPiR (Polish tax revenue and expense ledger), moved from Excel. Not started, not yet specified.
+3. `dayoff-web`: detailed holiday cost calculator ("day-off"). Not started, not yet specified.
+
+Sections 1–15 describe the household budget app (`coinjar-web`, scope `budget`). Section 17 describes the monorepo layout and the plan for the other two apps. Do not start `kpir-web` or `dayoff-web` until `coinjar-web` is finished and the user says so.
 
 This file describes the project for Claude Code: goals, stack, architecture, domain model, business rules and conventions.
 Read it before every task. If something in the code contradicts this file, ask before changing either of them.
 
 ## 1. Project goals
 
-CoinJar replaces a household budget spreadsheet (Excel). It lets the user:
+CoinJar's household budget app replaces a household budget spreadsheet (Excel). It lets the user:
 
 - record income and expenses for a specific day, assigned to categories and subcategories,
 - plan a monthly budget (a planned amount for each subcategory),
@@ -15,10 +21,10 @@ CoinJar replaces a household budget spreadsheet (Excel). It lets the user:
 - view monthly and yearly summaries and a "day by day" grid,
 - define their own categories and subcategories.
 
-**Primary goal: learning.** The project is used to practise the stack before a job interview.
+**Goals.** (1) Working tools the user really uses, replacing Excel files. (2) A clean, well-tested codebase that also serves as a practice ground for the stack.
 Readability, good practices and tests matter more than the number of features. See section 11 "Working with Claude".
 
-**Interview focus.** The target role expects a senior with deep Nx knowledge, modular monolith architecture, Nx generators and agile work with AI tools. Every milestone should make these visible; see section 16.
+**Nx and architecture.** Nx is used as a practical monorepo tool: module boundaries, inferred targets, caching and `nx affected` in CI (section 16). It is not a goal in itself: no custom Nx plugin or generators are planned (decision: the original "Nx plugin and generators" milestone was dropped).
 
 ## 2. Stack (mandatory — do not swap anything without asking)
 
@@ -57,9 +63,11 @@ Application code does not know the backend is a mock. Switching to a real API mu
 
 **MSW also runs in the deployed app** (Vercel, section 15) until the Supabase stage. It is enabled by `VITE_ENABLE_MSW=true`, and `mockServiceWorker.js` must be in the app's `public/` folder. Each visitor gets their own data in their browser's `localStorage`, which is fine for a demo. Show a small, unobtrusive "Demo mode: data is stored only in this browser" notice when MSW is active.
 
-The target backend is Supabase (section 14), but **this stage is deferred**: it will be done only after interview preparation is finished.
+The target backend is Supabase (section 14), but **this stage is deferred**: it will be done only when the user explicitly asks for it.
 
 ## 4. Nx structure
+
+The tree below is the **current** structure. Planned apps and scopes are in section 17.
 
 ```
 apps/
@@ -90,6 +98,7 @@ libs/
 - `type:domain` may import: `util`
 - `type:util`: nothing from the workspace
 - a feature never imports another feature; shared code moves down a layer.
+- scopes: `scope:budget` may import `scope:budget` and `scope:shared`; `scope:shared` may import only `scope:shared` (see section 17 for future scopes).
 
 Import only through a library's public API (`index.ts`), e.g. `@coinjar/shared-ui`. Never via a relative path into another library's `src/`.
 
@@ -268,7 +277,7 @@ pnpm nx graph                        # dependency graph
 pnpm commit                          # Commitizen (Conventional Commits)
 ```
 
-Create new libraries with Nx generators (`pnpm nx g @nx/react:library ...`) with the proper tags, not by hand.
+Create new libraries with the standard Nx generators (`pnpm nx g @nx/react:library ...`) with the proper tags, not by hand. There is no custom generator plugin.
 
 Before considering a task done: `lint`, `test` and `build` pass for affected projects (`nx affected`).
 
@@ -281,21 +290,21 @@ Before considering a task done: `lint`, `test` and `build` pass for affected pro
 
 ## 11. Working with Claude
 
-This is a learning project, so:
+This is a personal project that also serves as a practice ground, so:
 
 - Communicate with the user in Polish unless they write in English. This file, code and commits stay in English.
-- For every non-trivial decision (structure, library API choice, pattern), **briefly explain "why"** and name an alternative. These questions come up in interviews.
+- For every non-trivial decision (structure, library API choice, pattern), **briefly explain "why"** and name an alternative.
 - When the user writes "**practice mode**" (or "**tryb ćwiczeń**"): do not write the finished solution. Prepare a skeleton (types, signatures, tests that must pass) and wait for the user to implement the rest; then do a code review.
-- After finishing a milestone, suggest 3–5 interview questions related to what was built. Always include at least one on Nx, modular monolith architecture, generators or AI-assisted work (section 16).
-- Work in small steps, one milestone at a time. Do not jump ahead of the plan without approval.
-- **Do not start any Supabase work** (section 14) until the user explicitly says the interview preparation stage is finished. Until then, do not install `@supabase/supabase-js`, do not create the `supabase/` folder or login screens. You may and should follow the rules in section 14.1, since they cost little and make the later migration easier.
+- After finishing a milestone, offer 3–5 interview-style questions about what was built, only if the user wants them.
+- Work in small steps, one milestone at a time. Do not jump ahead of the plan without approval. Finish `coinjar-web` before touching `kpir-web` or `dayoff-web` (section 17).
+- **Do not start any Supabase work** (section 14) until the user explicitly asks for it. Until then, do not install `@supabase/supabase-js`, do not create the `supabase/` folder or login screens. You may and should follow the rules in section 14.1, since they cost little and make the later migration easier.
 
 ## 12. Milestones
 
 1. **Foundation**: Nx workspace (pnpm, Vite, React, React Compiler), ESLint flat config, Prettier, Husky, lint-staged, Commitizen, commitlint, tags and module boundaries, empty layout with routing. First push to the GitHub repo, basic CI workflow (lint, test, build) and the Vercel project connected, so the app is deployed from day one (section 15).
 2. **Domain and util**: Zod schemas, `money`, dates, summary calculations with tests (fixture from section 6).
-3. **Nx plugin and generators** (section 16): local plugin `tools/coinjar-plugin`, generators `library`, `ui-component` and `feature-view` with tests, `bannedExternalImports` in module boundaries, ADR 0001 "Modular monolith", a Claude Code command that drives the generators.
-4. **Design system**: theme (light/dark), atoms and molecules in Storybook with `play` functions and a11y (components created with the `ui-component` generator).
+3. **Architecture hardening** (small, section 16): `bannedExternalImports` for `type:domain` and `type:util`, `targetDefaults` (`dependsOn`, `inputs`, `outputs`) for `build` and `typecheck`, ADR 0001 "Modular monolith with Nx".
+4. **Design system**: theme (light/dark), atoms and molecules in Storybook with `play` functions and a11y.
 5. **Data access**: MSW with persistence and delay, API client, query keys, Query hooks, seed data.
 6. **Categories**: tree, CRUD, archiving, ordering.
 7. **Transactions**: list with filters (filters in Zustand), RHF + Zod + MUI form, optimistic updates.
@@ -305,9 +314,12 @@ This is a learning project, so:
 11. **E2E and quality**: Playwright scenarios, the E2E job in CI, required status checks on `main`, optionally E2E smoke tests against Vercel preview deployments (section 15).
 12. **Monitoring**: CloudWatch RUM (configured from env, enabled in production only), an Error Boundary that reports errors, a custom "transaction_created" event, with no personal data or amounts in events.
 
-**End of the interview preparation stage.** Further steps only on the user's explicit instruction:
+**End of `coinjar-web` (household budget).** Next, one app at a time and only after the user says so (section 17):
 
-13. **(Deferred) Supabase backend**: sub-stages S1–S7 from section 14.6.
+13. **`kpir-web`**: KPiR app. Starts with a specification (section 17.3).
+14. **`dayoff-web`**: holiday cost app. Starts with a specification (section 17.3).
+
+**(Deferred) Supabase backend**: sub-stages S1–S7 from section 14.6. Only on the user's explicit instruction.
 
 ## 13. Seed data
 
@@ -338,7 +350,7 @@ The seed also generates a plan and ~40 sample transactions for the current and p
 
 ## 14. Supabase backend (DEFERRED STAGE)
 
-> **Status: DO NOT IMPLEMENT.** Start only after interview preparation is finished and on the user's explicit instruction (section 11).
+> **Status: DO NOT IMPLEMENT.** Start only on the user's explicit instruction (section 11).
 > Until then, this section is a plan and a set of rules that keep the code "Supabase-ready".
 
 ### 14.1. Rules that apply now (MSW version)
@@ -557,43 +569,67 @@ Set in Vercel Project Settings separately for **Production** and **Preview** (an
 - RUM is initialised only when its variables are present, so previews and local dev send no monitoring data. Add the Vercel production domain to the RUM app monitor's allowed domain.
 - `VITE_APP_VERSION` can be derived in `vite.config.ts` from Vercel's system variable `VERCEL_GIT_COMMIT_SHA`.
 
-### 15.6. E2E against preview deployments (optional, milestone 11)
+### 15.6. E2E against preview deployments (optional, milestone 11 in section 12)
 
 - A separate workflow triggered by the `deployment_status` event (state `success`) runs a small Playwright smoke suite against the preview URL (`baseURL` taken from the event).
 - If Vercel Deployment Protection is enabled for previews, use the "Protection Bypass for Automation" secret (`VERCEL_AUTOMATION_BYPASS_SECRET` as a GitHub secret, sent as the `x-vercel-protection-bypass` header in Playwright's `extraHTTPHeaders`).
 - The full E2E suite still runs in the main CI workflow against a local build; the preview suite only confirms the deployed build works (routing, assets, env).
 
-## 16. Interview focus: Nx, modular monolith, generators, AI-assisted work
+## 16. Monorepo practice: Nx, modular monolith, AI-assisted work
 
-The target role: a high-pressure project where the tech lead needs a solid senior who knows Nx in depth, designs modular monoliths, builds generators and works with AI tools in an agile way. CoinJar is small, so these skills are practised deliberately, not only when a feature needs them.
+CoinJar is small, so the monorepo practices below are applied deliberately and kept light. The goal is a codebase where three apps can grow without turning into one tangle.
 
 ### 16.1. CoinJar as a modular monolith
 
-- **One deployable, many modules.** `coinjar-web` is the only application; modules are Nx libraries. This is a modular monolith, not micro-frontends: one build, one deployment, one version of every dependency, but module boundaries as strict as between services.
-- **Module = scope, layer = type.** `scope:*` tags are business modules (today `budget`, plus `shared`), `type:*` tags are layers inside a module (section 4). A new business area (e.g. `household`, `settings`) gets its own scope; it talks to other scopes only through their public API.
+- **Each app is one deployable modular monolith.** An app (`coinjar-web`, later `kpir-web` and `dayoff-web`) is a thin shell; its modules are Nx libraries. One build, one deployment, one version of every dependency per app, but module boundaries as strict as between services. Apps are separate deployables that share only `scope:shared` libraries.
+- **Module = scope, layer = type.** `scope:*` tags are business modules (`budget` today, `kpir` and `dayoff` planned, plus `shared`), `type:*` tags are layers inside a module (section 4). A new business area gets its own scope; it talks to other scopes only through their public API (and today the only allowed shared scope is `shared`, section 17).
 - **Public API is a contract.** Only what `index.ts` exports exists for other modules. No deep imports, no re-exporting internals "for convenience". Breaking a public API is a deliberate change.
-- **Rules are enforced by tools, not by review.** `@nx/enforce-module-boundaries` (`depConstraints`, `bannedExternalImports`, `notDependOnLibsWithTags`) fails lint. Reviews discuss design, not import paths.
-- **Architecture decisions are recorded** as ADRs in `docs/adr/NNNN-title.md` (Context, Decision, Alternatives, Consequences). ADR 0001: modular monolith with Nx. Add an ADR for every decision a new team member would ask "why?" about.
+- **Rules are enforced by tools, not by review.** `@nx/enforce-module-boundaries` (`depConstraints`, `bannedExternalImports`) fails lint. Reviews discuss design, not import paths.
+- **Architecture decisions are recorded** as ADRs in `docs/adr/NNNN-title.md` (Context, Decision, Alternatives, Consequences). ADR 0001: modular monolith with Nx. ADR 0002: the decision to keep Nx for a multi-app repo and to drop custom generators (the alternative was Turborepo). Add an ADR for every decision a new team member would ask "why?" about.
 - `pnpm nx graph` is the architecture diagram; keep it readable (no cycles, no "god" libraries).
 
-### 16.2. Generators
+### 16.2. Nx features in use
 
-- A local Nx plugin `tools/coinjar-plugin` (created with `@nx/plugin`) holds workspace generators:
-  - `library`: wraps `@nx/react:library` / `@nx/js:library` and enforces the directory, name, import path and tags from section 4. Nobody passes tags by hand.
-  - `ui-component`: an atom or molecule in `shared/ui` with the component, a `*.stories.tsx` file (CSF3, autodocs, dark mode variant), a test and the export in `index.ts`.
-  - `feature-view`: a view in a feature library with `messages.ts`, loading/error/empty states and an integration test skeleton.
-- Generators have unit tests (`createTreeWithEmptyWorkspace`, snapshot or assertions on generated files) and `--dry-run` output is reviewed before first use.
-- New libraries and components are created **only** through generators. If a generator does not fit, extend the generator first, then generate. The same applies to AI: Claude runs the generator instead of writing boilerplate by hand.
-- Optional: a sync generator (`nx sync`) that keeps a derived file in sync (e.g. route registry or tags documentation) and a check in CI (`nx sync:check`).
+- Inferred targets from plugins in `nx.json` (no hand-written `project.json` targets unless needed).
+- `namedInputs` (`production` vs test files) and `targetDefaults` (`dependsOn`, `inputs`, `outputs`) so the cache is accurate.
+- Remote cache (Nx Cloud) and `nx affected` in CI (`nx-set-shas`).
+- Module boundaries with tags (`scope:*`, `type:*`), `bannedExternalImports` to keep `type:domain` and `type:util` free of React and MUI.
+- `nx migrate` for upgrades.
+- Not used on purpose: custom plugin, custom generators, executors, `nx release`. If adding libraries by hand becomes error-prone, a small local `library` generator that applies tags may be added then, as a separate decision (new ADR).
 
-### 16.3. Nx features worth knowing in depth
-
-Project graph and inferred targets (plugins in `nx.json`), task pipeline (`dependsOn`, `targetDefaults`), computation caching (inputs, `namedInputs`, outputs) and remote cache (Nx Cloud), `nx affected` in CI, TS project references and `nx sync`, `nx migrate` for upgrades, module boundaries, generators and executors, `nx release` (for publishable libraries, not used here).
-
-### 16.4. Agile work with AI
+### 16.3. Working with AI
 
 - **Context as code.** This file is the single source of truth for AI agents and people. When a rule changes, it changes here first.
-- **Deterministic scaffolding, AI for logic.** Generators produce structure; AI writes and reviews behaviour. Custom Claude Code commands in `.claude/commands/` wrap generators (e.g. `/new-ui-component`), so AI output follows the conventions every time.
 - **Small, verifiable steps.** One milestone, one PR; tests first for bugs; `lint`, `typecheck`, `test`, `build` before a task is done. AI changes get the same review as human changes: no unreviewed merges.
 - **Guardrails, not trust.** Module boundaries, strict TypeScript, ESLint (React Compiler rules), commitlint and CI catch mistakes regardless of who made them.
 - **Know when not to use AI.** Security-sensitive code, secrets and irreversible operations (force pushes, data migrations) are done or confirmed by a human.
+
+## 17. Planned apps and monorepo layout
+
+### 17.1. Target layout
+
+```
+apps/
+  coinjar-web/ (+ -e2e)   # household budget        scope:budget   (in progress)
+  kpir-web/    (+ -e2e)   # KPiR                    scope:kpir     (planned)
+  dayoff-web/  (+ -e2e)   # holiday cost calculator scope:dayoff   (planned)
+libs/
+  shared/                 # ui, util, domain        scope:shared
+  budget/                 # as in section 4         scope:budget
+  kpir/                   # created when the app starts, same type:* layers
+  dayoff/                 # created when the app starts, same type:* layers
+```
+
+Scope rule: `scope:budget`, `scope:kpir` and `scope:dayoff` may each import only their own scope and `scope:shared`. They never import each other. If two apps need the same code, it moves down to `scope:shared` (e.g. `money`, date utilities, MUI theme, shared form fields).
+
+Domain code that is specific to one app does not belong in `scope:shared`. Today the budget domain (categories, monthly summary) lives in `libs/shared/domain`; when `kpir` starts, split `libs/shared/domain` into truly shared schemas and budget-only ones (decide then, record it in an ADR).
+
+### 17.2. Rules for starting a new app
+
+- Create the app and its libraries with the standard Nx generators and the right tags; add the new scope to `depConstraints` in `eslint.config.mjs` in the same PR.
+- Reuse the same stack, conventions, testing approach and CI (section 15). Each app gets its own Vercel project, `env.ts` and E2E project; CI keeps using `nx affected`.
+- Data stays on the user's machine at first (MSW + `localStorage` or a similar local store, as in section 3). Never commit real financial or tax data; use sample data only. KPiR holds tax data, so treat it as sensitive.
+
+### 17.3. Specification first
+
+Before any code for `kpir-web` or `dayoff-web`, write a short spec in `docs/plans/<app>.md` (goals, screens, domain model, business rules, a reference fixture for tests) and get the user's approval. This file is then extended with that app's sections. Until then nothing about these apps is specified, and nothing should be assumed.
