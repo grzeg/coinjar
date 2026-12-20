@@ -1,6 +1,17 @@
 import nx from '@nx/eslint-plugin';
 import reactHooks from 'eslint-plugin-react-hooks';
 
+// Packages a layer must not import (CLAUDE.md section 16.2). Keeps the lower
+// layers framework-free: domain and util stay pure TypeScript.
+const UI_FRAMEWORKS = [
+  'react',
+  'react-dom',
+  'react-router',
+  '@mui/*',
+  '@emotion/*',
+];
+const DATA_AND_STATE_LIBS = ['zustand', '@tanstack/*', 'msw'];
+
 export default [
   ...nx.configs['flat/base'],
   ...nx.configs['flat/typescript'],
@@ -51,23 +62,47 @@ export default [
             {
               sourceTag: 'type:data-access',
               onlyDependOnLibsWithTags: ['type:domain', 'type:util'],
+              bannedExternalImports: [
+                'react-router',
+                '@mui/*',
+                '@emotion/*',
+                'zustand',
+              ],
             },
             {
               sourceTag: 'type:state',
               onlyDependOnLibsWithTags: ['type:domain', 'type:util'],
+              bannedExternalImports: [
+                'react-router',
+                '@mui/*',
+                '@emotion/*',
+                '@tanstack/*',
+                'msw',
+              ],
             },
             {
               // UI components are domain-agnostic.
               sourceTag: 'type:ui',
               onlyDependOnLibsWithTags: ['type:util'],
+              bannedExternalImports: [...DATA_AND_STATE_LIBS, 'react-router'],
             },
             {
               sourceTag: 'type:domain',
               onlyDependOnLibsWithTags: ['type:util'],
+              bannedExternalImports: [
+                ...UI_FRAMEWORKS,
+                ...DATA_AND_STATE_LIBS,
+                'react-hook-form',
+              ],
             },
             {
               sourceTag: 'type:util',
               onlyDependOnLibsWithTags: [],
+              bannedExternalImports: [
+                ...UI_FRAMEWORKS,
+                ...DATA_AND_STATE_LIBS,
+                'react-hook-form',
+              ],
             },
             // Scopes: shared code must not depend on a business domain.
             {

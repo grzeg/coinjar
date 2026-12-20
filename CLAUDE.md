@@ -304,7 +304,7 @@ This is a personal project that also serves as a practice ground, so:
 
 1. **Foundation**: Nx workspace (pnpm, Vite, React, React Compiler), ESLint flat config, Prettier, Husky, lint-staged, Commitizen, commitlint, tags and module boundaries, empty layout with routing. First push to the GitHub repo, basic CI workflow (lint, test, build) and the Vercel project connected, so the app is deployed from day one (section 15).
 2. **Domain and util**: Zod schemas, `money`, dates, summary calculations with tests (fixture from section 6).
-3. **Architecture hardening** (small, section 16): `bannedExternalImports` for `type:domain` and `type:util`, `targetDefaults` (`dependsOn`, `inputs`, `outputs`) for `build` and `typecheck`, ADR 0001 "Modular monolith with Nx".
+3. **Architecture hardening** (small, section 16): `bannedExternalImports` per layer, `sharedGlobals` for the cache, ADR 0001 "Modular monolith with Nx" and ADR 0002 "Keep Nx, no custom generators". Done.
 4. **Design system**: theme (light/dark), atoms and molecules in Storybook with `play` functions and a11y.
 5. **Data access**: MSW with persistence and delay, API client, query keys, Query hooks, seed data.
 6. **Categories**: tree, CRUD, archiving, ordering.
@@ -592,7 +592,7 @@ CoinJar is small, so the monorepo practices below are applied deliberately and k
 ### 16.2. Nx features in use
 
 - Inferred targets from plugins in `nx.json` (no hand-written `project.json` targets unless needed).
-- `namedInputs` (`production` vs test files) and `targetDefaults` (`dependsOn`, `inputs`, `outputs`) so the cache is accurate.
+- `namedInputs` (`production` vs test files) and `sharedGlobals` so the cache is accurate. The plugins already infer `inputs`, `outputs` and `dependsOn` per target (check with `nx show project <name>`), so `targetDefaults` are added only when a gap shows up.
 - Remote cache (Nx Cloud) and `nx affected` in CI (`nx-set-shas`).
 - Module boundaries with tags (`scope:*`, `type:*`), `bannedExternalImports` to keep `type:domain` and `type:util` free of React and MUI.
 - `nx migrate` for upgrades.
