@@ -1,5 +1,11 @@
 import { dayOfMonth, daysInMonth, monthKeyOf } from '@coinjar/shared-util';
-import { buildCategoryTree } from '../categories/category-tree.js';
+import {
+  aggregateRows,
+  sumOf,
+  sumValues,
+  zeros,
+  type AggregatedRow,
+} from '../categories/aggregate-rows.js';
 import type { Category, CategoryType } from '../schemas/category.js';
 import type { Transaction } from '../schemas/transaction.js';
 
@@ -37,23 +43,20 @@ export interface DailyGrid {
   balance: DailyTotals;
 }
 
-const emptyDays = (length: number) => Array.from({ length }, () => 0);
+const toTotals = (days: number[]): DailyTotals => ({
+  days,
+  total: sumOf(days),
+});
 
-const sumDays = (rows: readonly { days: number[] }[], length: number) =>
-  rows.reduce(
-    (sum, row) => sum.map((value, index) => value + (row.days[index] ?? 0)),
-    emptyDays(length),
-  );
-
-const total = (days: readonly number[]) => days.reduce((a, b) => a + b, 0);
-
-function toTotals(days: number[]): DailyTotals {
-  return { days, total: total(days) };
-}
-
-// Archived categories stay visible only when they carry data this month.
-const isVisible = (row: DailyGridRow) =>
-  !row.archived || row.total !== 0 || row.children.length > 0;
+const toGridRow = (row: AggregatedRow): DailyGridRow => ({
+  categoryId: row.categoryId,
+  name: row.name,
+  type: row.type,
+  archived: row.archived,
+  days: row.values,
+  total: row.total,
+  children: row.children.map(toGridRow),
+});
 
 /**
  * The "day by day" grid (CLAUDE.md section 7): amounts per category and day of
@@ -65,52 +68,26 @@ export function computeDailyGrid(input: DailyGridInput): DailyGrid {
   const { month, categories } = input;
   const length = daysInMonth(month);
 
-  // category id -> amounts per day
   const byCategory = new Map<string, number[]>();
   for (const transaction of input.transactions) {
     if (monthKeyOf(transaction.date) !== month) continue;
-    const days = byCategory.get(transaction.categoryId) ?? emptyDays(length);
+    const days = byCategory.get(transaction.categoryId) ?? zeros(length);
     const index = dayOfMonth(transaction.date) - 1;
     days[index] = (days[index] ?? 0) + transaction.amount;
     byCategory.set(transaction.categoryId, days);
   }
 
-  const leafRow = (category: Category): DailyGridRow => {
-    const days = byCategory.get(category.id) ?? emptyDays(length);
-    return {
-      categoryId: category.id,
-      name: category.name,
-      type: category.type,
-      archived: category.archived,
-      days,
-      total: total(days),
-      children: [],
-    };
-  };
-
-  const rows = buildCategoryTree(categories)
-    .map(({ category, children }) => {
-      if (children.length === 0) return leafRow(category);
-      const childRows = children.map(leafRow).filter(isVisible);
-      const days = sumDays(childRows, length);
-      return {
-        categoryId: category.id,
-        name: category.name,
-        type: category.type,
-        archived: category.archived,
-        days,
-        total: total(days),
-        children: childRows,
-      };
-    })
-    .filter(isVisible);
-
-  const income = sumDays(
-    rows.filter((row) => row.type === 'income'),
+  const rows = aggregateRows(categories, byCategory, length).map(toGridRow);
+  const income = sumValues(
+    rows
+      .filter((row) => row.type === 'income')
+      .map((row) => ({ values: row.days })),
     length,
   );
-  const expenses = sumDays(
-    rows.filter((row) => row.type === 'expense'),
+  const expenses = sumValues(
+    rows
+      .filter((row) => row.type === 'expense')
+      .map((row) => ({ values: row.days })),
     length,
   );
 

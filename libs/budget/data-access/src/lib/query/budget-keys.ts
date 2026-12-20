@@ -5,6 +5,8 @@ export const budgetKeys = {
   transactionsAll: () => [...budgetKeys.all, 'transactions'] as const,
   transactions: (month: string) =>
     [...budgetKeys.transactionsAll(), month] as const,
+  transactionsYear: (year: string) =>
+    [...budgetKeys.transactionsAll(), 'year', year] as const,
   planAll: () => [...budgetKeys.all, 'plan'] as const,
   plan: (month: string) => [...budgetKeys.planAll(), month] as const,
 };
