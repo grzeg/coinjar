@@ -60,3 +60,49 @@ export function isLeafCategory(
     (category) => category.id === categoryId,
   );
 }
+
+export interface OrderPatch {
+  id: string;
+  order: number;
+}
+
+/**
+ * Moves one category up or down among its siblings (same parent, same type),
+ * returning the `order` changes to save. Normally that is a swap of two values.
+ * When siblings share an order (so a swap would do nothing) the whole group is
+ * renumbered 0..n-1 first. Returns [] at either end of the list.
+ */
+export function getMovePatches(
+  siblings: readonly Category[],
+  id: string,
+  direction: 'up' | 'down',
+): OrderPatch[] {
+  const sorted = siblings.toSorted(byOrder);
+  const index = sorted.findIndex((category) => category.id === id);
+  const neighbourIndex = direction === 'up' ? index - 1 : index + 1;
+  const current = sorted[index];
+  const neighbour = sorted[neighbourIndex];
+  if (!current || !neighbour) {
+    return [];
+  }
+
+  const hasTies = sorted.some(
+    (category, i) => i > 0 && category.order === sorted[i - 1]?.order,
+  );
+  if (!hasTies) {
+    return [
+      { id: current.id, order: neighbour.order },
+      { id: neighbour.id, order: current.order },
+    ];
+  }
+
+  const reordered = [...sorted];
+  reordered[index] = neighbour;
+  reordered[neighbourIndex] = current;
+  return reordered
+    .map((category, order) => ({ id: category.id, order }))
+    .filter(
+      ({ id: categoryId, order }) =>
+        sorted.find((c) => c.id === categoryId)?.order !== order,
+    );
+}

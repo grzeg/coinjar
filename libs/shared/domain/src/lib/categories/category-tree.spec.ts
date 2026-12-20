@@ -4,6 +4,7 @@ import { categoryListSchema } from './category-list.schema.js';
 import {
   buildCategoryTree,
   getLeafCategories,
+  getMovePatches,
   getSelectableLeafCategories,
   isLeafCategory,
 } from './category-tree.js';
@@ -141,5 +142,56 @@ describe('categoryListSchema', () => {
         category({ id: id(1), name: 'B' }),
       ]),
     ).toEqual(['Duplicate category id']);
+  });
+});
+
+describe('getMovePatches', () => {
+  const group = [
+    category({ id: id(1), name: 'A', order: 10 }),
+    category({ id: id(2), name: 'B', order: 20 }),
+    category({ id: id(3), name: 'C', order: 30 }),
+  ];
+
+  it('swaps the order values of two neighbours', () => {
+    expect(getMovePatches(group, id(2), 'up')).toEqual([
+      { id: id(2), order: 10 },
+      { id: id(1), order: 20 },
+    ]);
+    expect(getMovePatches(group, id(2), 'down')).toEqual([
+      { id: id(2), order: 30 },
+      { id: id(3), order: 20 },
+    ]);
+  });
+
+  it('works on an unsorted input', () => {
+    expect(
+      getMovePatches([group[2], group[0], group[1]] as Category[], id(3), 'up'),
+    ).toEqual([
+      { id: id(3), order: 20 },
+      { id: id(2), order: 30 },
+    ]);
+  });
+
+  it('does nothing at either end or for an unknown id', () => {
+    expect(getMovePatches(group, id(1), 'up')).toEqual([]);
+    expect(getMovePatches(group, id(3), 'down')).toEqual([]);
+    expect(getMovePatches(group, id(99), 'up')).toEqual([]);
+  });
+
+  it('renumbers the group when siblings share an order, so the move is visible', () => {
+    const tied = [
+      category({ id: id(1), name: 'A', order: 0 }),
+      category({ id: id(2), name: 'B', order: 0 }),
+      category({ id: id(3), name: 'C', order: 0 }),
+    ];
+
+    const patches = getMovePatches(tied, id(3), 'up');
+    const orderOf = (cid: string) =>
+      patches.find((p) => p.id === cid)?.order ?? 0;
+
+    // After the move C sits before B: C=1, B=2 (A keeps 0).
+    expect(orderOf(id(3))).toBe(1);
+    expect(orderOf(id(2))).toBe(2);
+    expect(patches.find((p) => p.id === id(1))).toBeUndefined();
   });
 });

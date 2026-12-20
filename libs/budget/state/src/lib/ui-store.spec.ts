@@ -13,6 +13,20 @@ describe('useUiStore', () => {
     useUiStore.getState().setThemeMode('light');
 
     const stored = JSON.parse(localStorage.getItem('coinjar-ui') ?? '{}');
-    expect(stored.state).toEqual({ themeMode: 'light' });
+    expect(stored.state).toEqual({
+      themeMode: 'light',
+      collapsedCategoryIds: [],
+    });
+  });
+
+  it('toggles a collapsed category', () => {
+    useUiStore.setState({ collapsedCategoryIds: [] });
+
+    useUiStore.getState().toggleCategoryCollapsed('a');
+    useUiStore.getState().toggleCategoryCollapsed('b');
+    expect(useUiStore.getState().collapsedCategoryIds).toEqual(['a', 'b']);
+
+    useUiStore.getState().toggleCategoryCollapsed('a');
+    expect(useUiStore.getState().collapsedCategoryIds).toEqual(['b']);
   });
 });

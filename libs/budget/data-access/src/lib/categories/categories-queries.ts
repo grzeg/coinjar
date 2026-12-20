@@ -45,3 +45,18 @@ export function useDeleteCategory() {
   const invalidate = useInvalidateCategories();
   return useMutation({ mutationFn: deleteCategory, onSuccess: invalidate });
 }
+
+/**
+ * Applies several category patches at once: reordering (two orders swap) and
+ * archiving a parent together with its subcategories. Refreshes the list once,
+ * also when only part of the batch succeeded.
+ */
+export function useBatchUpdateCategories() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (updates: { id: string; patch: CategoryPatch }[]) =>
+      Promise.all(updates.map(({ id, patch }) => updateCategory(id, patch))),
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: budgetKeys.categories() }),
+  });
+}

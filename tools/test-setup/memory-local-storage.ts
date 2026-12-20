@@ -1,6 +1,7 @@
 // Node's experimental global `localStorage` shadows jsdom's and is unusable
-// without a file, so zustand's `persist` would silently turn itself off.
-// An in-memory Storage keeps the persistence tests honest.
+// without a file, so zustand's `persist` would crash or silently turn itself
+// off. An in-memory Storage keeps persistence tests honest.
+// Listed in `setupFiles` of every project whose tests touch the UI store.
 const data = new Map<string, string>();
 
 Object.defineProperty(globalThis, 'localStorage', {
