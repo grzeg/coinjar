@@ -12,6 +12,9 @@ export default defineConfig(() => ({
     name: 'budget-feature-plan',
     watch: false,
     passWithNoTests: true,
+    // jsdom role queries are slow on big tables and CI runners are busy.
+    testTimeout: 20000,
+    setupFiles: ['./src/test-setup.ts'],
     globals: true,
     environment: 'jsdom',
     include: ['src/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],

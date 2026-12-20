@@ -35,6 +35,8 @@ export function MoneyText({
   return (
     <Typography
       component="span"
+      // Inherit the size: a table cell, a KPI figure or a sentence sets its own.
+      variant="inherit"
       sx={{
         color,
         fontWeight: bold ? 600 : 'inherit',

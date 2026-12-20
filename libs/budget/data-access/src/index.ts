@@ -6,3 +6,4 @@ export { budgetKeys } from './lib/query/budget-keys';
 export * from './lib/categories/categories-queries';
 export * from './lib/plan/plan-queries';
 export * from './lib/transactions/transactions-queries';
+export * from './lib/summary/summary-queries';
