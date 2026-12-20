@@ -12,7 +12,7 @@ export default defineConfig(() => ({
     name: 'budget-state',
     watch: false,
     passWithNoTests: true,
-    setupFiles: ['./src/test-setup.ts'],
+    setupFiles: ['../../../tools/test-setup/memory-local-storage.ts'],
     globals: true,
     environment: 'jsdom',
     include: ['src/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],

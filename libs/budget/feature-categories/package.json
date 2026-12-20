@@ -17,5 +17,11 @@
       "scope:budget",
       "type:feature"
     ]
+  },
+  "dependencies": {
+    "@coinjar/budget-data-access": "workspace:*",
+    "@coinjar/budget-state": "workspace:*",
+    "@coinjar/shared-domain": "workspace:*",
+    "@coinjar/shared-ui": "workspace:*"
   }
 }
