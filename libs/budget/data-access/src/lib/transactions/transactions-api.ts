@@ -19,6 +19,18 @@ export function getTransactions(
   );
 }
 
+/** Every transaction of one calendar year ('YYYY'). */
+export function getYearTransactions(
+  year: string,
+  signal?: AbortSignal,
+): Promise<Transaction[]> {
+  return request(
+    `/transactions?year=${encodeURIComponent(year)}`,
+    transactionListSchema,
+    { signal },
+  );
+}
+
 export function createTransaction(
   transaction: NewTransaction,
 ): Promise<Transaction> {

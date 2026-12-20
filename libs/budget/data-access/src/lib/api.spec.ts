@@ -12,6 +12,7 @@ import {
   createTransaction,
   deleteTransaction,
   getTransactions,
+  getYearTransactions,
   updateTransaction,
 } from './transactions/transactions-api';
 
@@ -79,6 +80,17 @@ describe('transactions API', () => {
 
     expect(september.length).toBeGreaterThan(0);
     expect(september.every((t) => t.date.startsWith('2026-09'))).toBe(true);
+  });
+
+  it('lists a whole year', async () => {
+    const year = await getYearTransactions('2026');
+
+    expect(year.length).toBe(
+      db.state.transactions.filter((t) => t.date.startsWith('2026-')).length,
+    );
+    expect(new Set(year.map((t) => t.date.slice(0, 7))).size).toBeGreaterThan(
+      1,
+    );
   });
 
   it('creates, updates and deletes a transaction', async () => {

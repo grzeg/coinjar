@@ -124,11 +124,17 @@ export function createHandlers(db: MockDb, options: HandlerOptions) {
     http.get(
       '*/api/transactions',
       route(({ request }) => {
-        const month = monthKeySchema.safeParse(
-          new URL(request.url).searchParams.get('month'),
-        );
+        // Either one month ('YYYY-MM') or a whole year ('YYYY').
+        const params = new URL(request.url).searchParams;
+        const year = /^\d{4}$/.exec(params.get('year') ?? '')?.[0];
+        if (year) {
+          return HttpResponse.json(
+            state.transactions.filter((t) => t.date.startsWith(`${year}-`)),
+          );
+        }
+        const month = monthKeySchema.safeParse(params.get('month'));
         if (!month.success)
-          return error(422, 'Brakuje miesiąca w formacie RRRR-MM');
+          return error(422, 'Brakuje miesiąca (RRRR-MM) albo roku (RRRR)');
         return HttpResponse.json(
           state.transactions.filter((t) => t.date.startsWith(month.data)),
         );

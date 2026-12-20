@@ -10,6 +10,7 @@ import {
   createTransaction,
   deleteTransaction,
   getTransactions,
+  getYearTransactions,
   updateTransaction,
 } from './transactions-api';
 
@@ -18,6 +19,15 @@ export const transactionsQueryOptions = (month: string) =>
     queryKey: budgetKeys.transactions(month),
     queryFn: ({ signal }) => getTransactions(month, signal),
   });
+
+export const yearTransactionsQueryOptions = (year: string) =>
+  queryOptions({
+    queryKey: budgetKeys.transactionsYear(year),
+    queryFn: ({ signal }) => getYearTransactions(year, signal),
+  });
+
+export const useYearTransactions = (year: string) =>
+  useQuery(yearTransactionsQueryOptions(year));
 
 export const useTransactions = (month: string) =>
   useQuery(transactionsQueryOptions(month));

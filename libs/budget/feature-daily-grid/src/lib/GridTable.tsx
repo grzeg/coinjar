@@ -15,6 +15,7 @@ import TableBody from '@mui/material/TableBody';
 import TableContainer from '@mui/material/TableContainer';
 import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
+import type { Theme } from '@mui/material/styles';
 import { useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
 import { DayCell, DayHead, NameCell, TotalCell } from './grid-cells';
 import { messages } from './messages';
@@ -43,6 +44,11 @@ interface Leaf {
 const pad = (day: number) => String(day).padStart(2, '0');
 const cellKey = (categoryId: string, day: number) =>
   `${categoryId}|${String(day)}`;
+// A sticky cell must stay opaque, so the row tint is layered over the paper colour.
+const tint = (theme: Theme) => ({
+  backgroundImage: `linear-gradient(${theme.palette.action.hover}, ${theme.palette.action.hover})`,
+});
+
 const text = (grosze: number) => (grosze === 0 ? '' : formatAmount(grosze));
 
 /**
@@ -273,12 +279,12 @@ export function GridTable({
                             <NameCell
                               component="th"
                               scope="row"
-                              sx={{ fontWeight: 600 }}
+                              sx={[{ fontWeight: 600 }, tint]}
                               title={row.name}
                             >
                               {row.name}
                             </NameCell>
-                            <TotalCell>{text(row.total)}</TotalCell>
+                            <TotalCell sx={tint}>{text(row.total)}</TotalCell>
                             {dayCells(row)}
                           </TableRow>,
                           ...row.children.map((child) => (

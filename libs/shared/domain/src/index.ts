@@ -7,3 +7,4 @@ export * from './lib/schemas/member.js';
 export * from './lib/schemas/transaction.js';
 export * from './lib/summary/monthly-summary.js';
 export * from './lib/grid/daily-grid.js';
+export * from './lib/yearly/yearly-summary.js';

@@ -8,3 +8,4 @@ export * from './lib/plan/plan-queries';
 export * from './lib/transactions/transactions-queries';
 export * from './lib/summary/summary-queries';
 export * from './lib/grid/grid-queries';
+export * from './lib/yearly/yearly-queries';
