@@ -11,7 +11,7 @@ type Mode = 'light' | 'dark';
 const palettes = {
   light: {
     primary: { main: '#1d5fa8', contrastText: '#ffffff' },
-    income: { main: '#1b7f5c', contrastText: '#ffffff' },
+    income: { main: '#176c4c', contrastText: '#ffffff' },
     expense: { main: '#b23a2e', contrastText: '#ffffff' },
     error: { main: '#b23a2e' },
     background: { default: '#f2f4f7', paper: '#ffffff' },
