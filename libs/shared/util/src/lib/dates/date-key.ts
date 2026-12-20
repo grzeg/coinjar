@@ -39,3 +39,15 @@ export function monthKeyOf(dateKey: string): string {
 export function dayOfMonth(dateKey: string): number {
   return Number(dateKey.slice(8, 10));
 }
+
+const dateFormatter = new Intl.DateTimeFormat('pl-PL', {
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+});
+
+/** 'YYYY-MM-DD' -> '24.09.2026' (local calendar date, no time zone shifts). */
+export function formatDateKey(dateKey: string): string {
+  const [year = 0, month = 1, day = 1] = dateKey.split('-').map(Number);
+  return dateFormatter.format(new Date(year, month - 1, day));
+}

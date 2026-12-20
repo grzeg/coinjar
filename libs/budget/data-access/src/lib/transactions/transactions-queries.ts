@@ -4,7 +4,7 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
-import type { NewTransaction } from '@coinjar/shared-domain';
+import type { NewTransaction, Transaction } from '@coinjar/shared-domain';
 import { budgetKeys } from '../query/budget-keys';
 import {
   createTransaction,
@@ -23,16 +23,41 @@ export const useTransactions = (month: string) =>
   useQuery(transactionsQueryOptions(month));
 
 // A transaction can move between months, so every month list is refreshed.
-// Optimistic updates with rollback are added with the Transactions feature.
 function useInvalidateTransactions() {
   const queryClient = useQueryClient();
   return () =>
     queryClient.invalidateQueries({ queryKey: budgetKeys.transactionsAll() });
 }
 
+/**
+ * Optimistic add (CLAUDE.md section 8): the row appears at once, is rolled back
+ * if the API fails, and the month is refetched either way.
+ */
 export function useCreateTransaction() {
-  const invalidate = useInvalidateTransactions();
-  return useMutation({ mutationFn: createTransaction, onSuccess: invalidate });
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: createTransaction,
+    onMutate: async (transaction: NewTransaction) => {
+      const queryKey = budgetKeys.transactions(transaction.date.slice(0, 7));
+      // An in-flight refetch would overwrite the optimistic row.
+      await queryClient.cancelQueries({ queryKey });
+      const previous = queryClient.getQueryData<Transaction[]>(queryKey);
+      if (previous) {
+        queryClient.setQueryData<Transaction[]>(queryKey, [
+          ...previous,
+          { ...transaction, id: crypto.randomUUID() },
+        ]);
+      }
+      return { queryKey, previous };
+    },
+    onError: (_error, _transaction, context) => {
+      if (context?.previous) {
+        queryClient.setQueryData(context.queryKey, context.previous);
+      }
+    },
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: budgetKeys.transactionsAll() }),
+  });
 }
 
 export function useUpdateTransaction() {
@@ -49,7 +74,25 @@ export function useUpdateTransaction() {
   });
 }
 
+/** Optimistic delete: the row disappears at once and comes back if the API fails. */
 export function useDeleteTransaction() {
-  const invalidate = useInvalidateTransactions();
-  return useMutation({ mutationFn: deleteTransaction, onSuccess: invalidate });
+  const queryClient = useQueryClient();
+  const queryKey = budgetKeys.transactionsAll();
+  return useMutation({
+    mutationFn: deleteTransaction,
+    onMutate: async (id: string) => {
+      await queryClient.cancelQueries({ queryKey });
+      const snapshots = queryClient.getQueriesData<Transaction[]>({ queryKey });
+      queryClient.setQueriesData<Transaction[]>({ queryKey }, (old) =>
+        old?.filter((transaction) => transaction.id !== id),
+      );
+      return { snapshots };
+    },
+    onError: (_error, _id, context) => {
+      context?.snapshots.forEach(([key, data]) =>
+        queryClient.setQueryData(key, data),
+      );
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey }),
+  });
 }

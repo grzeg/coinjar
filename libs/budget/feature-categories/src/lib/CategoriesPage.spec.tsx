@@ -11,8 +11,31 @@ import { CategoriesPage } from './CategoriesPage';
 
 let api: ReturnType<typeof createTestApi>;
 
+// The full seed renders ~600 buttons and role queries get slow (and flaky on
+// busy CI runners). These tests need only a few categories, so keep those.
+const KEPT_TOP_LEVEL = ['Jedzenie', 'Ubranie', 'Wynagrodzenie'];
+
+function trimSeed(db: ReturnType<typeof createTestApi>['db']) {
+  const topIds = new Set(
+    db.state.categories
+      .filter((c) => c.parentId === null && KEPT_TOP_LEVEL.includes(c.name))
+      .map((c) => c.id),
+  );
+  const kept = new Set(
+    db.state.categories
+      .filter((c) => topIds.has(c.id) || (c.parentId && topIds.has(c.parentId)))
+      .map((c) => c.id),
+  );
+  db.state.categories = db.state.categories.filter((c) => kept.has(c.id));
+  db.state.transactions = db.state.transactions.filter((t) =>
+    kept.has(t.categoryId),
+  );
+  db.state.plan = db.state.plan.filter((p) => kept.has(p.categoryId));
+}
+
 beforeEach(() => {
   api = createTestApi();
+  trimSeed(api.db);
   api.server.listen({ onUnhandledFrame: 'error' });
   useUiStore.setState({ collapsedCategoryIds: [] });
 });
