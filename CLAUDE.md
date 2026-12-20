@@ -273,6 +273,7 @@ pnpm nx test <project>               # Vitest
 pnpm nx lint <project>
 pnpm nx e2e coinjar-web-e2e          # Playwright
 pnpm nx storybook shared-ui
+pnpm nx test-storybook shared-ui    # stories: render + play + a11y in Chromium
 pnpm nx affected -t lint test build  # changed projects only
 pnpm nx graph                        # dependency graph
 pnpm commit                          # Commitizen (Conventional Commits)
@@ -305,7 +306,7 @@ This is a personal project that also serves as a practice ground, so:
 1. **Foundation**: Nx workspace (pnpm, Vite, React, React Compiler), ESLint flat config, Prettier, Husky, lint-staged, Commitizen, commitlint, tags and module boundaries, empty layout with routing. First push to the GitHub repo, basic CI workflow (lint, test, build) and the Vercel project connected, so the app is deployed from day one (section 15).
 2. **Domain and util**: Zod schemas, `money`, dates, summary calculations with tests (fixture from section 6).
 3. **Architecture hardening** (small, section 16): `bannedExternalImports` per layer, `sharedGlobals` for the cache, ADR 0001 "Modular monolith with Nx" and ADR 0002 "Keep Nx, no custom generators". Done.
-4. **Design system**: theme (light/dark), atoms and molecules in Storybook with `play` functions and a11y.
+4. **Design system**: theme (light/dark), atoms and molecules in Storybook with `play` functions and a11y. Done for the first set: `MoneyText`, `ProgressBar`, `KpiCard`, `CategoryProgressRow`, `MonthSwitcher`; new components get a story in the same PR.
 5. **Data access**: MSW with persistence and delay, API client, query keys, Query hooks, seed data.
 6. **Categories**: tree, CRUD, archiving, ordering.
 7. **Transactions**: list with filters (filters in Zustand), RHF + Zod + MUI form, optimistic updates.
@@ -533,7 +534,9 @@ Triggers: `pull_request` and `push` to `main`.
 - Optional: Storybook build as a check (`nx build-storybook shared-ui`) so broken stories fail the PR.
 - Optional: Nx Cloud remote cache to speed up CI (`NX_CLOUD_ACCESS_TOKEN` as a GitHub secret).
 
-Required status checks on `main`: `quality`, `commitlint`, `e2e`.
+- Job `storybook`: installs Chromium (cached) and runs `pnpm nx affected -t test-storybook build-storybook` (every story: render, `play`, a11y).
+
+Required status checks on `main`: `quality`, `commitlint`, `e2e`, `storybook`.
 
 ### 15.4. Vercel project settings
 

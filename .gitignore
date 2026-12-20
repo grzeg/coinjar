@@ -63,3 +63,6 @@ blob-report
 vite.config.*.timestamp*
 vitest.config.*.timestamp*
 test-output
+
+# Storybook build output
+storybook-static
