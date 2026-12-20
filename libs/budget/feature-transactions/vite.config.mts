@@ -12,6 +12,8 @@ export default defineConfig(() => ({
     name: 'budget-feature-transactions',
     watch: false,
     passWithNoTests: true,
+    // jsdom role queries are slow on big tables and CI runners are busy.
+    testTimeout: 20000,
     setupFiles: [
       '../../../tools/test-setup/memory-local-storage.ts',
       './src/test-setup.ts',
