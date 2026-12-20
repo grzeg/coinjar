@@ -9,6 +9,18 @@ export const messages = {
     categories: 'Kategorie',
   },
   navLabel: 'Główna nawigacja',
+  skipToContent: 'Przejdź do treści',
+  openMenu: 'Otwórz menu',
+  month: {
+    previous: 'Poprzedni miesiąc',
+    next: 'Następny miesiąc',
+  },
+  theme: {
+    label: 'Motyw',
+    light: 'Jasny',
+    dark: 'Ciemny',
+    system: 'Systemowy',
+  },
   notFound: {
     title: 'Nie znaleziono strony',
     backHome: 'Wróć do bieżącego miesiąca',
