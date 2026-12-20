@@ -307,7 +307,7 @@ This is a personal project that also serves as a practice ground, so:
 2. **Domain and util**: Zod schemas, `money`, dates, summary calculations with tests (fixture from section 6).
 3. **Architecture hardening** (small, section 16): `bannedExternalImports` per layer, `sharedGlobals` for the cache, ADR 0001 "Modular monolith with Nx" and ADR 0002 "Keep Nx, no custom generators". Done.
 4. **Design system**: theme (light/dark), atoms and molecules in Storybook with `play` functions and a11y. Done for the first set: `MoneyText`, `ProgressBar`, `KpiCard`, `CategoryProgressRow`, `MonthSwitcher`; new components get a story in the same PR.
-5. **Data access**: MSW with persistence and delay, API client, query keys, Query hooks, seed data.
+5. **Data access**: MSW with persistence and delay, API client, query keys, Query hooks, seed data. Done: endpoints for categories, transactions and plan; mutation hooks only invalidate, optimistic updates arrive with milestone 7. `apps/coinjar-web/.env.development` turns MSW on for local dev; the Vercel Production and Preview environments need `VITE_ENABLE_MSW=true`, and the E2E build must set it too once pages call the API.
 6. **Categories**: tree, CRUD, archiving, ordering.
 7. **Transactions**: list with filters (filters in Zustand), RHF + Zod + MUI form, optimistic updates.
 8. **Plan and dashboard**: plan editing, copy from previous month, KPIs and realisation bars.

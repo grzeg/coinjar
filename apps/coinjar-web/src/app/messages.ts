@@ -21,6 +21,7 @@ export const messages = {
     dark: 'Ciemny',
     system: 'Systemowy',
   },
+  demoNotice: 'Tryb demo: dane są zapisane tylko w tej przeglądarce.',
   notFound: {
     title: 'Nie znaleziono strony',
     backHome: 'Wróć do bieżącego miesiąca',
