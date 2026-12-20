@@ -129,9 +129,35 @@ export function SidebarContent({ month, onNavigate }: SidebarContentProps) {
         color: 'sidebar.text',
       }}
     >
-      <Typography variant="h6" component="span" sx={{ px: 1, pt: 0.5 }}>
-        {messages.appName}
-      </Typography>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, px: 1 }}>
+        {/* The source image is a small jar centred on a large canvas: crop to it. */}
+        <Box
+          sx={{
+            position: 'relative',
+            width: 36,
+            height: 36,
+            flexShrink: 0,
+            overflow: 'hidden',
+            borderRadius: 1,
+          }}
+        >
+          <Box
+            component="img"
+            src="/logo-no-title.jpeg"
+            alt=""
+            sx={{
+              position: 'absolute',
+              width: 71,
+              top: -13,
+              left: -17.5,
+              maxWidth: 'none',
+            }}
+          />
+        </Box>
+        <Typography variant="h6" component="span">
+          {messages.appName}
+        </Typography>
+      </Box>
 
       <MonthSwitcher
         label={formatMonthLabel(month)}

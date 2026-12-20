@@ -57,3 +57,17 @@ export function formatAmountInput(grosze: number): string {
   const fraction = String(abs % 100).padStart(2, '0');
   return `${sign}${String(whole)},${fraction}`;
 }
+
+const amountFormatter = new Intl.NumberFormat('pl-PL', {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+  useGrouping: 'always',
+});
+
+/**
+ * Grosze as a plain amount without the currency, e.g. 123456 → '1 234,56'.
+ * For dense tables where every cell is in PLN and "zł" would only add noise.
+ */
+export function formatAmount(grosze: number): string {
+  return amountFormatter.format(fromGrosze(grosze));
+}
