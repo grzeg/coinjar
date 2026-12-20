@@ -9,6 +9,7 @@ import {
   useTransactions,
 } from './transactions/transactions-queries';
 import { useCategories } from './categories/categories-queries';
+import { useMonthlySummary } from './summary/summary-queries';
 
 const { server, db } = createTestApi();
 
@@ -142,5 +143,25 @@ describe('query hooks', () => {
         ),
       );
     });
+  });
+
+  it('useMonthlySummary combines categories, transactions and plan', async () => {
+    const { result } = renderHook(() => useMonthlySummary('2026-09'), {
+      wrapper: wrapper(),
+    });
+
+    expect(result.current.isPending).toBe(true);
+    await waitFor(() => expect(result.current.summary).toBeDefined());
+
+    const { summary } = result.current;
+    expect(summary?.plannedIncome).toBeGreaterThan(0);
+    expect(summary?.actualExpenses).toBeGreaterThan(0);
+    // Totals agree with what the API holds for that month.
+    const expected = db.state.transactions
+      .filter((t) => t.date.startsWith('2026-09'))
+      .reduce((sum, t) => sum + t.amount, 0);
+    expect((summary?.actualIncome ?? 0) + (summary?.actualExpenses ?? 0)).toBe(
+      expected,
+    );
   });
 });

@@ -1,4 +1,32 @@
 export const messages = {
   title: 'Pulpit',
-  comingSoon: 'Podsumowanie miesiąca pojawi się tutaj.',
+  invalidMonth: 'Nieprawidłowy miesiąc w adresie.',
+  kpiLabel: 'Podsumowanie miesiąca',
+  kpi: {
+    income: 'Przychody',
+    expenses: 'Wydatki',
+    ofPlanned: (amount: string) => `z planowanych ${amount}`,
+    available: 'Jeszcze do wydania',
+    daysLeft: (days: number) => `Dni do końca miesiąca: ${String(days)}`,
+    perDay: 'Średnio dziennie',
+    perDayCaption: 'do końca miesiąca',
+    leftToAllocate: 'Do rozdysponowania',
+    leftToAllocateCaption: 'Plan przychodów minus plan wydatków. Cel: 0 zł',
+    incomeSpent: 'Wydano z przychodów',
+    monthElapsed: (percent: string) => `Miesiąc minął w ${percent}`,
+  },
+  sections: {
+    expense: 'Wydatki według kategorii',
+    income: 'Przychody według kategorii',
+  },
+  expand: (name: string) => `Pokaż podkategorie ${name}`,
+  collapse: (name: string) => `Ukryj podkategorie ${name}`,
+  loadError: 'Nie udało się wczytać podsumowania miesiąca.',
+  retry: 'Spróbuj ponownie',
+  empty: {
+    title: 'Ten miesiąc jest jeszcze pusty',
+    body: 'Zaplanuj budżet albo dodaj pierwsze transakcje, a tu zobaczysz, jak idzie realizacja planu.',
+    plan: 'Zaplanuj budżet',
+    transactions: 'Dodaj transakcje',
+  },
 } as const;
