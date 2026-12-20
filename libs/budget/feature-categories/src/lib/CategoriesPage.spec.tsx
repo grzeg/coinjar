@@ -38,12 +38,14 @@ async function renderPage() {
   return screen.findByRole('table', { name: 'Drzewo kategorii' });
 }
 
-/** Names of the rows in display order (first cell text, without action labels). */
+/**
+ * Names of the body rows in display order. Plain DOM on purpose: role queries
+ * are slow on a table this big, and this runs inside `waitFor`.
+ */
 function rowNames(table: HTMLElement): string[] {
-  return within(table)
-    .getAllByRole('row')
-    .slice(1)
-    .map((row) => within(row).getAllByRole('cell')[0]?.textContent ?? '');
+  return [...table.querySelectorAll('tbody tr')].map(
+    (row) => row.querySelector('td')?.textContent ?? '',
+  );
 }
 
 describe('CategoriesPage', () => {
