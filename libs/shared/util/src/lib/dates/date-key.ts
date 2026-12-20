@@ -51,3 +51,30 @@ export function formatDateKey(dateKey: string): string {
   const [year = 0, month = 1, day = 1] = dateKey.split('-').map(Number);
   return dateFormatter.format(new Date(year, month - 1, day));
 }
+
+const weekdayFormatter = new Intl.DateTimeFormat('pl-PL', { weekday: 'short' });
+const longDateFormatter = new Intl.DateTimeFormat('pl-PL', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+});
+
+function toLocalDate(dateKey: string): Date {
+  const [year = 0, month = 1, day = 1] = dateKey.split('-').map(Number);
+  return new Date(year, month - 1, day);
+}
+
+/** 'YYYY-MM-DD' -> short Polish weekday, e.g. 'wt.'. */
+export function formatWeekdayShort(dateKey: string): string {
+  return weekdayFormatter.format(toLocalDate(dateKey));
+}
+
+/** 'YYYY-MM-DD' -> '24 września 2026'. */
+export function formatDateKeyLong(dateKey: string): string {
+  return longDateFormatter.format(toLocalDate(dateKey));
+}
+
+/** 0 = Sunday … 6 = Saturday, for a local calendar date. */
+export function weekdayIndex(dateKey: string): number {
+  return toLocalDate(dateKey).getDay();
+}

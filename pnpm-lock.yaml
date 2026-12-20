@@ -294,7 +294,20 @@ importers:
         specifier: workspace:*
         version: link:../../shared/ui
 
-  libs/budget/feature-daily-grid: {}
+  libs/budget/feature-daily-grid:
+    dependencies:
+      '@coinjar/budget-data-access':
+        specifier: workspace:*
+        version: link:../data-access
+      '@coinjar/shared-domain':
+        specifier: workspace:*
+        version: link:../../shared/domain
+      '@coinjar/shared-ui':
+        specifier: workspace:*
+        version: link:../../shared/ui
+      '@coinjar/shared-util':
+        specifier: workspace:*
+        version: link:../../shared/util
 
   libs/budget/feature-dashboard:
     dependencies:

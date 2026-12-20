@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="apps/coinjar-web/public/logo.jpeg" alt="CoinJar logo" width="200" />
+</p>
+
 # CoinJar
 
 [![CI](https://github.com/grzeg/coinjar/actions/workflows/ci.yml/badge.svg)](https://github.com/grzeg/coinjar/actions/workflows/ci.yml)

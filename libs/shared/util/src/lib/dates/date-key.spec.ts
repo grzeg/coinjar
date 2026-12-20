@@ -1,9 +1,12 @@
 import {
   dayOfMonth,
   formatDateKey,
+  formatDateKeyLong,
+  formatWeekdayShort,
   isDateKey,
   monthKeyOf,
   toDateKey,
+  weekdayIndex,
 } from './date-key.js';
 
 describe('isDateKey', () => {
@@ -46,5 +49,23 @@ describe('formatDateKey', () => {
   it('formats a date key the Polish way', () => {
     expect(formatDateKey('2026-09-24')).toBe('24.09.2026');
     expect(formatDateKey('2026-01-05')).toBe('05.01.2026');
+  });
+});
+
+describe('weekdays and long dates', () => {
+  it('names the weekday of a local date', () => {
+    expect(formatWeekdayShort('2026-09-24')).toBe('czw.');
+    expect(formatWeekdayShort('2026-09-26')).toBe('sob.');
+    expect(formatWeekdayShort('2026-09-27')).toBe('niedz.');
+  });
+
+  it('numbers weekdays from Sunday', () => {
+    expect(weekdayIndex('2026-09-27')).toBe(0);
+    expect(weekdayIndex('2026-09-26')).toBe(6);
+    expect(weekdayIndex('2026-09-21')).toBe(1);
+  });
+
+  it('writes the full date in Polish', () => {
+    expect(formatDateKeyLong('2026-09-24')).toBe('24 września 2026');
   });
 });

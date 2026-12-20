@@ -1,4 +1,10 @@
-import { formatAmountInput, formatPLN, fromGrosze, toGrosze } from './money.js';
+import {
+  formatAmount,
+  formatAmountInput,
+  formatPLN,
+  fromGrosze,
+  toGrosze,
+} from './money.js';
 
 // Intl uses non-breaking spaces; compare with regular ones for readability.
 const normalizeSpaces = (value: string) =>
@@ -87,5 +93,14 @@ describe('formatAmountInput', () => {
     for (const grosze of [0, 1, 99, 100, 123456, -320]) {
       expect(toGrosze(formatAmountInput(grosze))).toBe(grosze);
     }
+  });
+});
+
+describe('formatAmount', () => {
+  it('formats grosze without the currency, grouping thousands', () => {
+    expect(formatAmount(123456).replace(/\s/g, ' ')).toBe('1 234,56');
+    expect(formatAmount(5)).toBe('0,05');
+    expect(formatAmount(0)).toBe('0,00');
+    expect(formatAmount(-45000).replace(/\s/g, ' ')).toBe('-450,00');
   });
 });
