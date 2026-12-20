@@ -16,6 +16,8 @@
     "@coinjar/budget-feature-plan": "workspace:*",
     "@coinjar/budget-feature-transactions": "workspace:*",
     "@coinjar/budget-feature-yearly": "workspace:*",
+    "@coinjar/budget-state": "workspace:*",
+    "@coinjar/shared-ui": "workspace:*",
     "@coinjar/shared-util": "workspace:*"
   }
 }

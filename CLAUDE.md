@@ -48,7 +48,7 @@ Readability, good practices and tests matter more than the number of features. S
 | Monitoring | CloudWatch RUM (aws-rum-web) |
 
 **Allowed extras** (outside the list, justified by need):
-`react-router` (routing), `msw` (mock API in dev and tests), `@mui/icons-material`, `@mui/x-date-pickers` + `date-fns`, optionally `@mui/x-charts`.
+`react-router` (routing), `msw` (mock API in dev and tests), `@mui/icons-material`, `@mui/x-date-pickers` + `date-fns`, optionally `@mui/x-charts`, `@fontsource-variable/ibm-plex-sans` (self-hosted UI font).
 Propose and justify any other dependency first. Do not install it on your own.
 
 ## 3. Backend: a deliberate decision
@@ -236,6 +236,7 @@ Month navigation (previous / next / picker) in the header. The selected month co
 ### MUI and styling
 
 - One theme in `shared/ui` (`createTheme`), light and dark mode support, Polish MUI locale.
+- Look: left sidebar (month switcher + navigation) and a fluid work area; calm banking palette (navy sidebar, steel-blue primary, green income, brick-red expense); IBM Plex Sans; dense, hairline-ruled tables with sticky headers. The theme mode (`light` / `dark` / `system`) lives in the Zustand `useUiStore`.
 - Custom tokens (e.g. income/expense colours) via module augmentation of the theme types.
 - Styling priority: `theme.components` (global overrides) → `styled()` (reusable components) → `sx` (small one-off tweaks). In large tables (daily grid) avoid `sx` on every cell.
 - Amounts right-aligned with tabular figures (`font-variant-numeric: tabular-nums`).
