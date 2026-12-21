@@ -18,4 +18,22 @@ export class AppShellPage {
   heading(name: string): Locator {
     return this.page.getByRole('heading', { level: 1, name });
   }
+
+  async previousMonth() {
+    await this.page.getByRole('button', { name: 'Poprzedni miesiąc' }).click();
+  }
+
+  async nextMonth() {
+    await this.page.getByRole('button', { name: 'Następny miesiąc' }).click();
+  }
+
+  /**
+   * The visible month label, e.g. "wrzesień 2026". The switcher is rendered
+   * twice (one copy is hidden at the current viewport size).
+   */
+  monthLabel(label: string): Locator {
+    return this.page
+      .getByText(label, { exact: true })
+      .filter({ visible: true });
+  }
 }
