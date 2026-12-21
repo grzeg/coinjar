@@ -3,6 +3,7 @@ export const messages = {
   invalidYear: 'Nieprawidłowy rok w adresie.',
   year: { previous: 'Poprzedni rok', next: 'Następny rok' },
   tableLabel: 'Podsumowanie roczne według kategorii',
+  chartLabel: 'Przychody i wydatki w kolejnych miesiącach',
   category: 'Kategoria',
   total: 'Razem',
   average: 'Średnio / mies.',

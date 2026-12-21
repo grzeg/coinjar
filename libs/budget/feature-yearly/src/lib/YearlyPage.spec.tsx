@@ -10,6 +10,20 @@ import type { ReactNode } from 'react';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { YearlyPage } from './YearlyPage';
 
+// jsdom has no layout, so the real chart renders nothing (it measures its
+// container). The stand-in exposes the props this page is responsible for.
+vi.mock('@mui/x-charts/BarChart', () => ({
+  BarChart: ({ series }: { series: { label: string; data: number[] }[] }) => (
+    <div>
+      {series.map(({ label, data }) => (
+        <span key={label} data-testid={`series-${label}`}>
+          {data.join(',')}
+        </span>
+      ))}
+    </div>
+  ),
+}));
+
 let api: ReturnType<typeof createTestApi>;
 
 const normalise = (value: string) => value.replace(/\s/g, ' ');
@@ -111,6 +125,22 @@ describe('YearlyPage', () => {
       'Razem',
       'Średnio / mies.',
     ]);
+  });
+
+  it('draws income and expenses per month in a chart above the table', async () => {
+    await renderLoaded();
+
+    expect(
+      await screen.findByRole('img', {
+        name: 'Przychody i wydatki w kolejnych miesiącach',
+      }),
+    ).toBeInTheDocument();
+    // Twelve months of grosze per series, the same numbers the table shows.
+    const incomeMonths = screen.getByTestId('series-Przychody').textContent;
+    expect(incomeMonths?.split(',')).toHaveLength(12);
+    expect(
+      incomeMonths?.split(',').reduce((sum, value) => sum + Number(value), 0),
+    ).toBe(sumOf('Wynagrodzenie'));
   });
 
   it('shows income, expenses and the balance separately', async () => {
@@ -279,6 +309,16 @@ describe('YearlyPage', () => {
         name: 'Podsumowanie roczne według kategorii',
       }),
     ).toBeInTheDocument();
+  });
+
+  it('draws no chart for a year without data', async () => {
+    renderPage('/year/2030');
+
+    await screen.findByText('Brak danych w tym roku');
+
+    expect(
+      screen.queryByRole('img', { name: /Przychody i wydatki/ }),
+    ).toBeNull();
   });
 
   it('rejects an invalid year in the URL', () => {
