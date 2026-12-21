@@ -7,10 +7,16 @@ export class DashboardPage {
     await this.page.goto(`/month/${month}`);
   }
 
+  /** Expands a category unless it is already open (the state is not kept between visits). */
   async expand(category: string) {
-    await this.page
-      .getByRole('button', { name: `Pokaż podkategorie ${category}` })
-      .click();
+    // Waits for the data to load: the toggle exists in either state.
+    const toggle = this.page.getByRole('button', {
+      name: new RegExp(`podkategorie ${category}$`),
+    });
+    await toggle.waitFor();
+    if ((await toggle.getAttribute('aria-label'))?.startsWith('Pokaż')) {
+      await toggle.click();
+    }
   }
 
   /**
@@ -31,5 +37,15 @@ export class DashboardPage {
       throw new Error(`No actual amount found for "${name}" in: ${text}`);
     }
     return Number(match[1].replace(/\D/g, ''));
+  }
+
+  /** Realisation (actual / planned) of a row as shown, in whole percent. */
+  async percent(name: string): Promise<number> {
+    const text = (await this.row(name).textContent()) ?? '';
+    const match = /(\d+)%/.exec(text);
+    if (!match?.[1]) {
+      throw new Error(`No percentage found for "${name}" in: ${text}`);
+    }
+    return Number(match[1]);
   }
 }
