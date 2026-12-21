@@ -26,4 +26,10 @@ export const messages = {
     title: 'Nie znaleziono strony',
     backHome: 'Wróć do bieżącego miesiąca',
   },
+  error: {
+    title: 'Coś poszło nie tak',
+    body: 'Wystąpił nieoczekiwany błąd. Spróbuj ponownie. Jeśli to się powtarza, wróć do bieżącego miesiąca.',
+    retry: 'Spróbuj ponownie',
+    backHome: 'Wróć do bieżącego miesiąca',
+  },
 } as const;
