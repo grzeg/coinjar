@@ -6,8 +6,15 @@ import { RouterProvider } from 'react-router/dom';
 import { startMockApi } from '@coinjar/budget-data-access';
 import { AppProviders } from './app/AppProviders';
 import { routes } from './app/routes';
+import { startMonitoring } from './monitoring/app-insights';
 // Imported for its side effect: validates env at startup (fails fast).
 import { env } from './env';
+
+// Not awaited: monitoring must not delay the first render.
+void startMonitoring({
+  connectionString: env.VITE_APPINSIGHTS_CONNECTION_STRING,
+  version: env.VITE_APP_VERSION,
+});
 
 const router = createBrowserRouter(routes);
 

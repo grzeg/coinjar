@@ -20,6 +20,9 @@ importers:
       '@hookform/resolvers':
         specifier: ^7.0.23
         version: 7.0.23(@standard-schema/spec@1.1.0)(ajv@8.20.0)(react-hook-form@7.94.0(@types/react@19.3.0)(react@19.3.0))(zod@4.6.5)
+      '@microsoft/applicationinsights-web':
+        specifier: ^3.4.8
+        version: 3.4.8(tslib@2.8.1)
       '@mui/icons-material':
         specifier: ^9.4.0
         version: 9.4.0(@mui/material@9.4.0(@emotion/react@11.14.0(@types/react@19.3.0)(react@19.3.0))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.0)(react@19.3.0))(@types/react@19.3.0)(react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(@types/react@19.3.0)(react@19.3.0)
@@ -1594,6 +1597,50 @@ packages:
       '@types/react': '>=16'
       react: '>=16'
 
+  '@microsoft/applicationinsights-analytics-js@3.4.8':
+    resolution: {integrity: sha512-tOfWxQjAKzdSEkDEq1BUbX+EqVTkuQ0IwEh4V+GCCtdJK+o1ftS/fUkMpCfWwhlcNE7SwV+J+SFr2xcJL779gg==}
+    peerDependencies:
+      tslib: '>= 1.0.0'
+
+  '@microsoft/applicationinsights-cfgsync-js@3.4.8':
+    resolution: {integrity: sha512-20TNuCPynMUGtj7mQfstfv07tBqPFUJqslgAKl6aoKFbqtJ8x5ufoCu1X8rk35R/QD5zAgCmqV+8mT2CXi2sHA==}
+    peerDependencies:
+      tslib: '>= 1.0.0'
+
+  '@microsoft/applicationinsights-channel-js@3.4.8':
+    resolution: {integrity: sha512-qwIGHSMj+tOdx2dV6OjDRmH24FiJmOzwg98jS+re7O861wdeSmIOEJnsLHBKN8wljiY22uC0QfnYbBtX30kygw==}
+    peerDependencies:
+      tslib: '>= 1.0.0'
+
+  '@microsoft/applicationinsights-core-js@3.4.8':
+    resolution: {integrity: sha512-KHNBW44+1GfYPmouQQiZWgf2k7gWGuheSu99HbrAorTjmHQHPzt5OMZpz873fvxCLQArVKvUZUpH9HlBx1gmFQ==}
+    peerDependencies:
+      tslib: '>= 1.0.0'
+
+  '@microsoft/applicationinsights-dependencies-js@3.4.8':
+    resolution: {integrity: sha512-4lOOwCPBagufT9eduUDU4SA2NuMYoFOlc0ZxeGBiSXveD2WpDYd+CZKiVrrEBJSllEMVS/uj01nheCguvj/3Ag==}
+    peerDependencies:
+      tslib: '>= 1.0.0'
+
+  '@microsoft/applicationinsights-osplugin-js@3.4.8':
+    resolution: {integrity: sha512-9aA7PKhcnKtpPGbXW3sb67nAZomnHnzPTrCtbwQqpzcBZb2OJIaae886PiQK1p43/ebDmUs+o7qss75FeBPQ8A==}
+
+  '@microsoft/applicationinsights-properties-js@3.4.8':
+    resolution: {integrity: sha512-oauoSInm8tQFg6zORPZzei0+CVynIwe+ti5kZUX5VXjFArgV8BHYifq4fH+rDDKV99rsqzq3/+spWM8Ay+6Msg==}
+    peerDependencies:
+      tslib: '>= 1.0.0'
+
+  '@microsoft/applicationinsights-shims@3.0.1':
+    resolution: {integrity: sha512-DKwboF47H1nb33rSUfjqI6ryX29v+2QWcTrRvcQDA32AZr5Ilkr7whOOSsD1aBzwqX0RJEIP1Z81jfE3NBm/Lg==}
+
+  '@microsoft/applicationinsights-web@3.4.8':
+    resolution: {integrity: sha512-tokdSSaGrcW4SZE5a1/sOrxvWdCs83jaZOUY17U/q35RtafkWhG1SOKr8Pj733aqa6uz2jb2wQ6SkFRHtu1VPQ==}
+    peerDependencies:
+      tslib: '>= 1.0.0'
+
+  '@microsoft/dynamicproto-js@2.0.5':
+    resolution: {integrity: sha512-V+Zr7PDKIEaItVwF/OyWQlKeugNRYg7KJJ+RhEIL2FMW6NlG8FN2l4XA9Z42hNtsjwJFlcUiF38pmM/AaXsF7g==}
+
   '@msw/url@0.1.3':
     resolution: {integrity: sha512-IvN0kCVRFtr12gBS3Nk8PRqjWjE/80ydze2DNQ0Z74ZjnMDWibVoaYFqGv9vR2LoiUfcVgEVaBWLFyp15M5YJg==}
 
@@ -1814,6 +1861,12 @@ packages:
     peerDependencies:
       '@emnapi/core': ^1.7.1 || ^2.0.0-alpha.4
       '@emnapi/runtime': ^1.7.1 || ^2.0.0-alpha.4
+
+  '@nevware21/ts-async@0.5.5':
+    resolution: {integrity: sha512-vwqaL05iJPjLeh5igPi8MeeAu10i+Aq7xko1fbo9F5Si6MnVN5505qaV7AhSdk5MCBJVT/UYMk3kgInNjDb4Ig==}
+
+  '@nevware21/ts-utils@0.21.1':
+    resolution: {integrity: sha512-9wy36KbPKQTWVhc2bk36IY6bESnCMvz9XprCcH3jRQ4UpuGn83zOe2tCUakJsbhwLOzdQ4KljrdzQELUcX1cMw==}
 
   '@nx/cypress@23.2.0':
     resolution: {integrity: sha512-atD23EpUOK64bUZ/Hj3xwUvy2thhRS0AmA4PVxCSQwN0PtnRT3377cohFR82NaErXTeXAPM/MG3yVWRwrLY8Cw==}
@@ -7429,6 +7482,90 @@ snapshots:
       '@types/react': 19.3.0
       react: 19.3.0
 
+  '@microsoft/applicationinsights-analytics-js@3.4.8(tslib@2.8.1)':
+    dependencies:
+      '@microsoft/applicationinsights-core-js': 3.4.8(tslib@2.8.1)
+      '@microsoft/applicationinsights-shims': 3.0.1
+      '@microsoft/dynamicproto-js': 2.0.5
+      '@nevware21/ts-utils': 0.21.1
+      tslib: 2.8.1
+
+  '@microsoft/applicationinsights-cfgsync-js@3.4.8(tslib@2.8.1)':
+    dependencies:
+      '@microsoft/applicationinsights-core-js': 3.4.8(tslib@2.8.1)
+      '@microsoft/applicationinsights-shims': 3.0.1
+      '@microsoft/dynamicproto-js': 2.0.5
+      '@nevware21/ts-async': 0.5.5
+      '@nevware21/ts-utils': 0.21.1
+      tslib: 2.8.1
+
+  '@microsoft/applicationinsights-channel-js@3.4.8(tslib@2.8.1)':
+    dependencies:
+      '@microsoft/applicationinsights-core-js': 3.4.8(tslib@2.8.1)
+      '@microsoft/applicationinsights-shims': 3.0.1
+      '@microsoft/dynamicproto-js': 2.0.5
+      '@nevware21/ts-async': 0.5.5
+      '@nevware21/ts-utils': 0.21.1
+      tslib: 2.8.1
+
+  '@microsoft/applicationinsights-core-js@3.4.8(tslib@2.8.1)':
+    dependencies:
+      '@microsoft/applicationinsights-shims': 3.0.1
+      '@microsoft/dynamicproto-js': 2.0.5
+      '@nevware21/ts-async': 0.5.5
+      '@nevware21/ts-utils': 0.21.1
+      tslib: 2.8.1
+
+  '@microsoft/applicationinsights-dependencies-js@3.4.8(tslib@2.8.1)':
+    dependencies:
+      '@microsoft/applicationinsights-core-js': 3.4.8(tslib@2.8.1)
+      '@microsoft/applicationinsights-shims': 3.0.1
+      '@microsoft/dynamicproto-js': 2.0.5
+      '@nevware21/ts-async': 0.5.5
+      '@nevware21/ts-utils': 0.21.1
+      tslib: 2.8.1
+
+  '@microsoft/applicationinsights-osplugin-js@3.4.8(tslib@2.8.1)':
+    dependencies:
+      '@microsoft/applicationinsights-core-js': 3.4.8(tslib@2.8.1)
+      '@microsoft/applicationinsights-shims': 3.0.1
+      '@microsoft/dynamicproto-js': 2.0.5
+      '@nevware21/ts-async': 0.5.5
+      '@nevware21/ts-utils': 0.21.1
+    transitivePeerDependencies:
+      - tslib
+
+  '@microsoft/applicationinsights-properties-js@3.4.8(tslib@2.8.1)':
+    dependencies:
+      '@microsoft/applicationinsights-core-js': 3.4.8(tslib@2.8.1)
+      '@microsoft/applicationinsights-shims': 3.0.1
+      '@microsoft/dynamicproto-js': 2.0.5
+      '@nevware21/ts-utils': 0.21.1
+      tslib: 2.8.1
+
+  '@microsoft/applicationinsights-shims@3.0.1':
+    dependencies:
+      '@nevware21/ts-utils': 0.21.1
+
+  '@microsoft/applicationinsights-web@3.4.8(tslib@2.8.1)':
+    dependencies:
+      '@microsoft/applicationinsights-analytics-js': 3.4.8(tslib@2.8.1)
+      '@microsoft/applicationinsights-cfgsync-js': 3.4.8(tslib@2.8.1)
+      '@microsoft/applicationinsights-channel-js': 3.4.8(tslib@2.8.1)
+      '@microsoft/applicationinsights-core-js': 3.4.8(tslib@2.8.1)
+      '@microsoft/applicationinsights-dependencies-js': 3.4.8(tslib@2.8.1)
+      '@microsoft/applicationinsights-osplugin-js': 3.4.8(tslib@2.8.1)
+      '@microsoft/applicationinsights-properties-js': 3.4.8(tslib@2.8.1)
+      '@microsoft/applicationinsights-shims': 3.0.1
+      '@microsoft/dynamicproto-js': 2.0.5
+      '@nevware21/ts-async': 0.5.5
+      '@nevware21/ts-utils': 0.21.1
+      tslib: 2.8.1
+
+  '@microsoft/dynamicproto-js@2.0.5':
+    dependencies:
+      '@nevware21/ts-utils': 0.21.1
+
   '@msw/url@0.1.3': {}
 
   '@mswjs/interceptors@0.45.16':
@@ -7627,6 +7764,12 @@ snapshots:
       '@emnapi/runtime': 1.9.2
       '@tybys/wasm-util': 0.10.4
     optional: true
+
+  '@nevware21/ts-async@0.5.5':
+    dependencies:
+      '@nevware21/ts-utils': 0.21.1
+
+  '@nevware21/ts-utils@0.21.1': {}
 
   '@nx/cypress@23.2.0(@babel/traverse@7.29.8)(@swc-node/register@1.11.1(@swc/core@1.15.8(@swc/helpers@0.5.18))(@swc/types@0.1.28)(typescript@6.0.3))(@swc/cli@0.8.1(@swc/core@1.15.8(@swc/helpers@0.5.18)))(@swc/core@1.15.8(@swc/helpers@0.5.18))(@zkochan/js-yaml@0.0.7)(eslint@9.39.5(jiti@2.4.2))(nx@23.2.0(@swc-node/register@1.11.1(@swc/core@1.15.8(@swc/helpers@0.5.18))(@swc/types@0.1.28)(typescript@6.0.3))(@swc/core@1.15.8(@swc/helpers@0.5.18)))(typescript@6.0.3)':
     dependencies:

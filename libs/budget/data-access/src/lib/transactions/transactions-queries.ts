@@ -4,7 +4,12 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
-import type { NewTransaction, Transaction } from '@coinjar/shared-domain';
+import type {
+  Category,
+  NewTransaction,
+  Transaction,
+} from '@coinjar/shared-domain';
+import { trackEvent } from '@coinjar/shared-util';
 import { budgetKeys } from '../query/budget-keys';
 import {
   createTransaction,
@@ -63,6 +68,17 @@ export function useCreateTransaction() {
     onError: (_error, _transaction, context) => {
       if (context?.previous) {
         queryClient.setQueryData(context.queryKey, context.previous);
+      }
+    },
+    onSuccess: (_created, transaction) => {
+      // Only the category type is reported: no amount, note or category name.
+      // Forms need the category list, so it is in the cache; if it is not, the
+      // event is skipped rather than guessed.
+      const category = queryClient
+        .getQueryData<Category[]>(budgetKeys.categories())
+        ?.find(({ id }) => id === transaction.categoryId);
+      if (category) {
+        trackEvent('transaction_created', { type: category.type });
       }
     },
     onSettled: () =>

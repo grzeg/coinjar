@@ -5,9 +5,7 @@ describe('parseEnv', () => {
     expect(parseEnv({})).toEqual({
       VITE_ENABLE_MSW: false,
       VITE_API_CHAOS: false,
-      VITE_RUM_APP_MONITOR_ID: undefined,
-      VITE_RUM_IDENTITY_POOL_ID: undefined,
-      VITE_RUM_REGION: undefined,
+      VITE_APPINSIGHTS_CONNECTION_STRING: undefined,
       VITE_APP_VERSION: 'dev',
     });
   });
@@ -20,7 +18,10 @@ describe('parseEnv', () => {
   });
 
   it('treats empty strings as not set', () => {
-    expect(parseEnv({ VITE_RUM_REGION: '' }).VITE_RUM_REGION).toBeUndefined();
+    expect(
+      parseEnv({ VITE_APPINSIGHTS_CONNECTION_STRING: '' })
+        .VITE_APPINSIGHTS_CONNECTION_STRING,
+    ).toBeUndefined();
   });
 
   it('fails fast on an invalid flag', () => {
