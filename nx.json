@@ -80,6 +80,15 @@
   ],
   "analytics": false,
   "targetDefaults": {
+    "build": {
+      "inputs": [
+        "production",
+        "^production",
+        { "externalDependencies": ["vite"] },
+        { "env": "VITE_ENABLE_MSW" },
+        { "env": "VITE_API_CHAOS" }
+      ]
+    },
     "test": {
       "dependsOn": ["^build"]
     }
