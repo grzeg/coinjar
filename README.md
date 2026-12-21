@@ -6,21 +6,21 @@
 
 [![CI](https://github.com/grzeg/coinjar/actions/workflows/ci.yml/badge.svg)](https://github.com/grzeg/coinjar/actions/workflows/ci.yml)
 
-A personal home-finance toolbox, built as an Nx monorepo where each business area is a separate module. The first module is a **household budget** that replaces a budget spreadsheet: income and expenses by category, a monthly plan compared with actuals, and monthly and yearly summaries. It is a **personal project in progress**: the foundations (Nx workspace with enforced module boundaries, domain model, money and date utilities, monthly summary logic, CI) are in place, and the feature views are still placeholders. The UI is in Polish. The app is meant to run locally, with data stored on the user's own machine.
+A personal home-finance toolbox, built as an Nx monorepo where each business area is a separate module. The first module is a **household budget** that replaces a budget spreadsheet: income and expenses by category, a monthly plan compared with actuals, and monthly and yearly summaries. It is a **personal project in progress**: the budget app already has categories, transactions, a monthly plan and dashboard, a daily grid, a yearly summary, end-to-end tests and monitoring hooks. The UI is in Polish. The app is meant to run locally, with data stored on the user's own machine.
 
 ## Modules
 
-Work goes one module at a time. **Module 1, household budget (`scope:budget`):** in progress, see Status below. **Next modules:** not started and not yet specified. Each one will get its own `scope:*` tag and talk to the others only through public APIs. Ideas under consideration, with no commitment: a helper for preparing a monthly VAT declaration (JPK). Nothing beyond the budget is implemented today.
+Work goes one module at a time. **Module 1, household budget (`scope:budget`):** nearly complete, see Status below. **Next modules:** not started and not yet specified. Each one will get its own `scope:*` tag and talk to the others only through public APIs. Ideas under consideration, with no commitment: a helper for preparing a monthly VAT declaration (JPK). Nothing beyond the budget is implemented today.
 
 ## Status
 
-- **Done:** Nx workspace (pnpm, Vite, strict TypeScript, React Compiler), module boundaries enforced by ESLint, Zod domain schemas, money (integer grosze) and date utilities, pure monthly summary calculation checked against a reference fixture, routing shell with all seven routes, env validation, CI and Vercel deployment config.
-- **Next:** design system and Storybook, mock API (MSW) with TanStack Query, categories, transactions, plan and dashboard, daily grid, yearly summary, E2E scenarios, monitoring.
-- **Placeholder today:** every feature page (dashboard, transactions, grid, plan, yearly, categories) renders only a title and a "coming here" note.
+- **Done:** Nx workspace with enforced module boundaries, domain model and utilities, mock API (MSW) with TanStack Query, design system in Storybook, categories, transactions with optimistic updates, monthly plan and dashboard, daily grid, yearly summary, Playwright scenarios for the critical paths, CI with required checks, and monitoring code (Application Insights adapter, route error page, `transaction_created` event).
+- **Next:** connect a real Azure Application Insights resource (nothing is sent until a connection string is set), then the next module once it is specified.
+- **Not started:** a real backend (the app uses MSW with `localStorage` for now).
 
 ## Stack
 
-In use today: React 19 with React Compiler, TypeScript (`strict`, `noUncheckedIndexedAccess`), Nx, Vite, MUI with Emotion, React Router, Zod, Vitest, Playwright, ESLint (flat config), Prettier, Husky with lint-staged, Commitizen and commitlint. Planned: TanStack Query, Zustand, React Hook Form, MSW, Storybook, Azure Application Insights.
+React 19 with React Compiler, TypeScript (`strict`, `noUncheckedIndexedAccess`), Nx, Vite, MUI with Emotion, React Router, TanStack Query, Zustand, React Hook Form, Zod, MSW, Storybook, Vitest, Playwright, ESLint (flat config), Prettier, Husky with lint-staged, Commitizen and commitlint, and Azure Application Insights for monitoring.
 
 ## Decisions
 
