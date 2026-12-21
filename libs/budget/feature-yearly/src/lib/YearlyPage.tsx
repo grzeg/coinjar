@@ -5,9 +5,15 @@ import Button from '@mui/material/Button';
 import Skeleton from '@mui/material/Skeleton';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
+import { lazy, Suspense } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { messages } from './messages';
 import { YearlyTable } from './YearlyTable';
+
+// The chart library is large and only this page needs it, so it loads on demand.
+const YearlyChart = lazy(() =>
+  import('./YearlyChart').then((module) => ({ default: module.YearlyChart })),
+);
 
 const isYear = (value: string) => /^\d{4}$/.test(value);
 
@@ -103,6 +109,9 @@ function YearContent({ year }: { year: string }) {
 
   return (
     <>
+      <Suspense fallback={<Skeleton variant="rounded" height={280} />}>
+        <YearlyChart summary={summary} />
+      </Suspense>
       <YearlyTable summary={summary} />
       <Typography variant="body2" color="text.secondary">
         {messages.averageNote(summary.monthsElapsed)}
