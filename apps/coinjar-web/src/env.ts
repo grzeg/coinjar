@@ -15,9 +15,7 @@ const optionalString = z
 const envSchema = z.object({
   VITE_ENABLE_MSW: booleanFlag,
   VITE_API_CHAOS: booleanFlag,
-  VITE_RUM_APP_MONITOR_ID: optionalString,
-  VITE_RUM_IDENTITY_POOL_ID: optionalString,
-  VITE_RUM_REGION: optionalString,
+  VITE_APPINSIGHTS_CONNECTION_STRING: optionalString,
   VITE_APP_VERSION: z.string().min(1).default('dev'),
 });
 

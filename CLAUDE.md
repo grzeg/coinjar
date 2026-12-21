@@ -45,7 +45,7 @@ Readability, good practices and tests matter more than the number of features. S
 | E2E | Playwright |
 | Server state | TanStack Query |
 | Client state | Zustand |
-| Monitoring | CloudWatch RUM (aws-rum-web) |
+| Monitoring | Azure Application Insights (`@microsoft/applicationinsights-web`) |
 
 **Allowed extras** (outside the list, justified by need):
 `react-router` (routing), `msw` (mock API in dev and tests), `@mui/icons-material`, `@mui/x-date-pickers` + `date-fns`, optionally `@mui/x-charts`, `@fontsource-variable/ibm-plex-sans` (self-hosted UI font).
@@ -71,7 +71,7 @@ The tree below is the **current** structure. Planned apps and scopes are in sect
 
 ```
 apps/
-  coinjar-web/           # the app (routing, providers, layout, RUM and MSW bootstrap)
+  coinjar-web/           # the app (routing, providers, layout, monitoring and MSW bootstrap)
   coinjar-web-e2e/       # Playwright
 libs/
   shared/
@@ -314,7 +314,7 @@ This is a personal project that also serves as a practice ground, so:
 9. **Daily grid**: categories × days table with totals, cell details. Done: expenses then income, parent rows with sums, per-type totals and balance per day, sticky header/name/total columns, weekends and today highlighted; a cell opens a dialog with its transactions and a quick add (optimistic) or delete. Keyboard: one tab stop, arrows/Home/End move, Enter opens. `computeDailyGrid` (domain) does the maths; cells use `styled()` instead of `sx`.
 10. **Yearly summary**: 12-month table (optionally a chart). Done (no chart yet): income, expenses and balance separately, expandable categories, 12 months + total + monthly average. The average is taken over the months that have passed (12 for a past year, the current month's number for the current one). Data comes from `GET /api/transactions?year=`; `computeYearlySummary` (domain) does the maths and shares `aggregateRows` with the daily grid.
 11. **E2E and quality**: Playwright scenarios, the E2E job in CI, required status checks on `main`, optionally E2E smoke tests against Vercel preview deployments (section 15). Done: four critical-path scenarios with Page Objects (add an expense, plan a budget, add a subcategory, month navigation), the E2E job in CI, and `quality`, `commitlint`, `e2e`, `storybook` as required checks on `main`. The E2E build turns MSW on through `webServer.env`, and the MSW and chaos flags are `build` inputs in `nx.json`. Smoke tests against Vercel previews are not done (optional, section 15.6).
-12. **Monitoring**: CloudWatch RUM (configured from env, enabled in production only), an Error Boundary that reports errors, a custom "transaction_created" event, with no personal data or amounts in events.
+12. **Monitoring**: Azure Application Insights (configured from env, enabled in production only; see ADR 0003), an Error Boundary that reports errors, a custom "transaction_created" event, with no personal data or amounts in events.
 
 **End of `coinjar-web` (household budget).** Next, one app at a time and only after the user says so (section 17):
 
@@ -501,7 +501,7 @@ create policy "household members manage transactions"
 
 **S7. (Optional) Realtime**: subscribe to changes in `transactions` for the current household; in the callback call `invalidateQueries(budgetKeys.transactions(month))` rather than editing the cache by hand.
 
-Monitoring (CloudWatch RUM) after connecting the backend: report Supabase request errors without data content, amounts or email addresses.
+Monitoring (Application Insights) after connecting the backend: report Supabase request errors without data content, amounts or email addresses.
 
 ## 15. Repository, CI/CD and deployment
 
@@ -563,14 +563,12 @@ Set in Vercel Project Settings separately for **Production** and **Preview** (an
 |---|---|---|---|
 | `VITE_ENABLE_MSW` | `true` (until the Supabase stage) | `true` | mock backend in the browser |
 | `VITE_API_CHAOS` | `false` | optional `true` | random API errors for testing |
-| `VITE_RUM_APP_MONITOR_ID` | set | empty | CloudWatch RUM app monitor |
-| `VITE_RUM_IDENTITY_POOL_ID` | set | empty | Cognito identity pool for RUM |
-| `VITE_RUM_REGION` | set | empty | AWS region of the RUM monitor |
-| `VITE_APP_VERSION` | commit SHA | commit SHA | reported to RUM to link errors with a deployment |
+| `VITE_APPINSIGHTS_CONNECTION_STRING` | set | empty | Application Insights resource (meant for browsers, not a secret) |
+| `VITE_APP_VERSION` | commit SHA | commit SHA | reported to Application Insights to link errors with a deployment |
 
 - Everything prefixed `VITE_` is embedded in the public bundle. **Never put secrets there.**
 - Environment access goes through one typed, Zod-validated module (e.g. `apps/coinjar-web/src/env.ts`); the app fails fast with a clear message when a required variable is missing.
-- RUM is initialised only when its variables are present, so previews and local dev send no monitoring data. Add the Vercel production domain to the RUM app monitor's allowed domain.
+- Application Insights is initialised only when its connection string is present, so previews and local dev send no monitoring data. Cookies are disabled (`disableCookiesUsage`), so no consent banner is needed.
 - `VITE_APP_VERSION` can be derived in `vite.config.ts` from Vercel's system variable `VERCEL_GIT_COMMIT_SHA`.
 
 ### 15.6. E2E against preview deployments (optional, milestone 11 in section 12)

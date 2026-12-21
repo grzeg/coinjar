@@ -21,7 +21,7 @@ export default defineConfig(() => ({
     babel({ presets: [reactCompilerPreset()] }),
   ],
   define: {
-    // Links RUM errors with a deployment (CLAUDE.md section 15.5).
+    // Links monitoring errors with a deployment (CLAUDE.md section 15.5).
     'import.meta.env.VITE_APP_VERSION': JSON.stringify(
       process.env['VITE_APP_VERSION'] ??
         process.env['VERCEL_GIT_COMMIT_SHA'] ??
