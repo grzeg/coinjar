@@ -22,6 +22,9 @@ export default defineConfig({
         url: 'http://localhost:4300',
         reuseExistingServer: !process.env['CI'],
         cwd: workspaceRoot,
+        // `vite build` ignores .env.development, so the mock API is switched on
+        // here. The flag is a build input in nx.json, so the cache stays correct.
+        env: { VITE_ENABLE_MSW: 'true' },
       },
   // Chromium only for now; more browsers in milestone 10.
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
