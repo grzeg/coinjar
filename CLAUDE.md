@@ -61,7 +61,7 @@ The project is frontend-only. Instead of a real backend:
 
 Application code does not know the backend is a mock. Switching to a real API must require changes in `data-access` only.
 
-**MSW also runs in the deployed app** (Vercel, section 15) until the Supabase stage. It is enabled by `VITE_ENABLE_MSW=true`, and `mockServiceWorker.js` must be in the app's `public/` folder. Each visitor gets their own data in their browser's `localStorage`, which is fine for a demo. Show a small, unobtrusive "Demo mode: data is stored only in this browser" notice when MSW is active.
+**MSW also runs in the deployed app** (Vercel, section 15) until the Supabase rollout. It is enabled by `VITE_ENABLE_MSW=true`, and `mockServiceWorker.js` must be in the app's `public/` folder. Each visitor gets their own data in their browser's `localStorage`, which is fine for a demo. Show a small, unobtrusive "Demo mode: data is stored only in this browser" notice when MSW is active.
 
 The target backend is Supabase (section 14), and the user approved starting it on 2026-12-23 (ADR 0004, `docs/plans/supabase.md`).
 
@@ -448,7 +448,10 @@ Notes:
 Every table has RLS enabled. Only members of the household have access:
 
 ```sql
-create function public.is_household_member(hid uuid)
+create schema private;  -- not exposed through the Data API
+grant usage on schema private to authenticated;
+
+create function private.is_household_member(hid uuid)
 returns boolean
 language sql stable security definer set search_path = ''
 as $$
@@ -462,8 +465,11 @@ alter table public.transactions enable row level security;
 
 create policy "household members manage transactions"
   on public.transactions for all to authenticated
-  using (public.is_household_member(household_id))
-  with check (public.is_household_member(household_id));
+  using (private.is_household_member(household_id))
+  with check (private.is_household_member(household_id));
+
+grant select, insert, update, delete on public.transactions to authenticated;
+revoke all on public.transactions from anon;
 -- same for: categories, members, budget_plan_entries, households (select)
 ```
 
@@ -476,25 +482,25 @@ create policy "household members manage transactions"
 
 **S1. Infrastructure**: Supabase CLI, Nx project `supabase`, first migration, `seed.sql` with test data, type generation.
 
-**S2. RLS**: policies, `is_household_member` function, `create_household` function, pgTAP tests.
+**S2. RLS**: grants, policies, `is_household_member` function, `create_household` function, pgTAP tests.
 
 **S3. Client and data-access**:
 - a client singleton in `libs/budget/data-access/src/lib/supabase/client.ts`, typed with `Database`,
 - API functions keep the contract from 14.1; every call checks `error` and throws it (Supabase returns `{ data, error }` instead of throwing),
 - `fromDbRow` / `toDbRow` mappers (`snake_case` ↔ `camelCase`, `sort_order` ↔ `order`, `month` date ↔ `'YYYY-MM'`) and Zod validation,
-- a data source switch for the migration period (`VITE_DATA_SOURCE=msw | supabase`), removed once the migration is complete.
+- a data source switch `VITE_DATA_SOURCE=msw | supabase` (default `msw`). It stays: Previews, Vitest and Storybook keep using MSW and the `/api` handlers.
 
 **S4. Auth**:
 - a new library `libs/budget/feature-auth` (Google sign-in screen, callback handling),
 - a `useSession()` hook based on `supabase.auth.onAuthStateChange`; the session lives in the Supabase client, **do not duplicate it in Zustand**,
-- protected routes: no session → redirect to `/login`; signed in without a household → "no access" screen with sign-out,
+- protected routes, only when `VITE_DATA_SOURCE=supabase` (MSW has no sign-in): no session → redirect to `/login`; signed in without a household → "no access" screen with sign-out,
 - the current household as a `useCurrentHousehold()` query; `householdId` passed to write functions,
 - **call `queryClient.clear()` on sign-out** so the previous user's data does not stay in the cache.
 
 **S5. Yearly summary in the database**: an RPC function `yearly_summary(household_id, year)` returning totals per (month, category, type). The monthly summary stays calculated in TypeScript. Comparing the two approaches is good material for a discussion about trade-offs.
 
 **S6. Tests**:
-- Vitest and Storybook stay on MSW; handlers mimic PostgREST endpoints (`/rest/v1/...`) and auth,
+- Vitest, Storybook and the existing E2E scenarios stay on MSW with the `/api` handlers; the Supabase path is covered by the local Supabase E2E and pgTAP,
 - Playwright against local Supabase: `supabase db reset` before the run, a test user from the seed, sign in once via `storageState`,
 - an E2E scenario verifying data isolation between two households.
 
@@ -561,6 +567,9 @@ Set in Vercel Project Settings separately for **Production** and **Preview** (an
 | Variable | Production | Preview | Purpose |
 |---|---|---|---|
 | `VITE_ENABLE_MSW` | `true` until the Supabase rollout, then `false` | `true` | mock backend in the browser |
+| `VITE_DATA_SOURCE` | `msw` until the Supabase rollout, then `supabase` | `msw` | where data comes from |
+| `VITE_SUPABASE_URL` | set at the rollout | empty | Supabase project URL |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | set at the rollout | empty | public client key, protected by RLS |
 | `VITE_API_CHAOS` | `false` | optional `true` | random API errors for testing |
 | `VITE_APPINSIGHTS_CONNECTION_STRING` | set | empty | Application Insights resource (meant for browsers, not a secret) |
 | `VITE_APP_VERSION` | commit SHA | commit SHA | reported to Application Insights to link errors with a deployment |
