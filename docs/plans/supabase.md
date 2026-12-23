@@ -34,6 +34,10 @@ E-mail addresses of real users never appear in the repository (it is public).
 
 S5 (yearly summary in the database) and S7 (realtime) are postponed.
 
+## Importing the existing budget
+
+There is no real data in the app to migrate. The history lives in Google Sheets and will be imported from a CSV export after the rollout; the import gets its own short spec once the column layout is known. The file is real financial data and is never committed.
+
 ## Rollout
 
 Steps marked (manual) are done by the user in a web console.
@@ -48,6 +52,5 @@ Steps marked (manual) are done by the user in a web console.
 
 ## Open questions
 
-- Is there real data in the current browser storage that must be imported? Until answered, do not clear it.
 - Backups: the free plan is assumed to need our own export. Verify and decide before rollout.
 - The free plan pauses a project after a week of low activity. Accept it or pay; decide before rollout.
