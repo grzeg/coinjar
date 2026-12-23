@@ -63,7 +63,7 @@ Application code does not know the backend is a mock. Switching to a real API mu
 
 **MSW also runs in the deployed app** (Vercel, section 15) until the Supabase stage. It is enabled by `VITE_ENABLE_MSW=true`, and `mockServiceWorker.js` must be in the app's `public/` folder. Each visitor gets their own data in their browser's `localStorage`, which is fine for a demo. Show a small, unobtrusive "Demo mode: data is stored only in this browser" notice when MSW is active.
 
-The target backend is Supabase (section 14), but **this stage is deferred**: it will be done only when the user explicitly asks for it.
+The target backend is Supabase (section 14), and the user approved starting it on 2026-12-23 (ADR 0004, `docs/plans/supabase.md`).
 
 ## 4. Nx structure
 
@@ -299,7 +299,7 @@ This is a personal project that also serves as a practice ground, so:
 - When the user writes "**practice mode**" (or "**tryb ćwiczeń**"): do not write the finished solution. Prepare a skeleton (types, signatures, tests that must pass) and wait for the user to implement the rest; then do a code review.
 - After finishing a milestone, offer 3–5 interview-style questions about what was built, only if the user wants them.
 - Work in small steps, one milestone at a time. Do not jump ahead of the plan without approval. Finish `coinjar-web` before touching `kpir-web` or `dayoff-web` (section 17).
-- **Do not start any Supabase work** (section 14) until the user explicitly asks for it. Until then, do not install `@supabase/supabase-js`, do not create the `supabase/` folder or login screens. You may and should follow the rules in section 14.1, since they cost little and make the later migration easier.
+- **Supabase work** (section 14) goes one sub-stage per pull request, in the order given in `docs/plans/supabase.md`. You may and should follow the rules in section 14.1.
 
 ## 12. Milestones
 
@@ -321,7 +321,7 @@ This is a personal project that also serves as a practice ground, so:
 13. **`kpir-web`**: KPiR app. Starts with a specification (section 17.3).
 14. **`dayoff-web`**: holiday cost app. Starts with a specification (section 17.3).
 
-**(Deferred) Supabase backend**: sub-stages S1–S7 from section 14.6. Only on the user's explicit instruction.
+**Supabase backend** (in progress): sub-stages from section 14.6, ordered as in `docs/plans/supabase.md`.
 
 ## 13. Seed data
 
@@ -350,10 +350,9 @@ Category names stay in Polish because they are shown in the UI.
 
 The seed also generates a plan and ~40 sample transactions for the current and previous month, so the dashboard, grid and yearly summary have something to show right away. The seed is deterministic (fixed generator) so tests and screenshots are repeatable.
 
-## 14. Supabase backend (DEFERRED STAGE)
+## 14. Supabase backend (IN PROGRESS)
 
-> **Status: DO NOT IMPLEMENT.** Start only on the user's explicit instruction (section 11).
-> Until then, this section is a plan and a set of rules that keep the code "Supabase-ready".
+> **Status: approved on 2026-12-23.** Decisions and rollout are in `docs/plans/supabase.md` and ADR 0004.
 
 ### 14.1. Rules that apply now (MSW version)
 
@@ -366,7 +365,7 @@ The seed also generates a plan and ~40 sample transactions for the current and p
 ### 14.2. Stage goals
 
 - Persistent storage in Postgres (Supabase) instead of `localStorage`.
-- User sign-in (Supabase Auth, magic link to start with).
+- User sign-in with Google (Supabase Auth); new sign-ups are turned off once both users exist.
 - **Shared household budget**: several users access the same data. The `Member` entity stays as "the household member an expense relates to" and is independent of user accounts.
 - Security through Row Level Security.
 
@@ -374,7 +373,7 @@ The seed also generates a plan and ~40 sample transactions for the current and p
 
 - A `supabase/` folder at the repo root (the Supabase CLI default layout: `migrations/`, `seed.sql`, `config.toml`), wrapped as an Nx project `supabase` with `start`, `stop`, `reset`, `gen-types`, `migration-new` targets.
 - Locally: `supabase start` (Docker). Production: a Supabase cloud project with the same migrations.
-- Deployment: `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` set in Vercel per environment (Preview may point to a separate Supabase project or branch); `VITE_ENABLE_MSW` turned off in Production. Migrations are applied by a GitHub Actions job (`supabase db push`) on merge to `main`, before or together with the Vercel production deployment — never manually.
+- Deployment: `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` set in Vercel per environment (Previews stay on MSW); `VITE_ENABLE_MSW` turned off in Production. Migrations are applied by a GitHub Actions job (`supabase db push`) on merge to `main`, before or together with the Vercel production deployment — never manually.
 - **The schema changes only through migrations in the repo**, never by clicking in the dashboard.
 - App environment variables: `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` (the "anon" key in older projects).
   **The `service_role` / secret key never goes into the frontend or into `VITE_*` variables**, because those end up in the bundle.
@@ -469,7 +468,7 @@ create policy "household members manage transactions"
 ```
 
 - `household_members`: a user sees only their own memberships.
-- A household is created through an RPC function `create_household(name)` that, in a single transaction, creates the household and adds the creator as `owner`; it also inserts the default categories (seed from section 13).
+- One household is created by hand with `create_household(name, user_emails)`, which links the existing users and inserts the default categories (seed from section 13). `execute` is revoked from client roles.
 - Inviting other users is out of scope for the first version.
 - RLS policies have tests (pgTAP via `supabase test db`) verifying that a user outside the household can neither read nor modify its data.
 
@@ -477,7 +476,7 @@ create policy "household members manage transactions"
 
 **S1. Infrastructure**: Supabase CLI, Nx project `supabase`, first migration, `seed.sql` with test data, type generation.
 
-**S2. RLS**: policies, `is_household_member` function, `create_household` RPC, pgTAP tests.
+**S2. RLS**: policies, `is_household_member` function, `create_household` function, pgTAP tests.
 
 **S3. Client and data-access**:
 - a client singleton in `libs/budget/data-access/src/lib/supabase/client.ts`, typed with `Database`,
@@ -486,9 +485,9 @@ create policy "household members manage transactions"
 - a data source switch for the migration period (`VITE_DATA_SOURCE=msw | supabase`), removed once the migration is complete.
 
 **S4. Auth**:
-- a new library `libs/budget/feature-auth` (magic link sign-in screen, callback handling),
+- a new library `libs/budget/feature-auth` (Google sign-in screen, callback handling),
 - a `useSession()` hook based on `supabase.auth.onAuthStateChange`; the session lives in the Supabase client, **do not duplicate it in Zustand**,
-- protected routes: no session → redirect to `/login`; first sign-in without a household → household creation screen,
+- protected routes: no session → redirect to `/login`; signed in without a household → "no access" screen with sign-out,
 - the current household as a `useCurrentHousehold()` query; `householdId` passed to write functions,
 - **call `queryClient.clear()` on sign-out** so the previous user's data does not stay in the cache.
 
@@ -561,7 +560,7 @@ Set in Vercel Project Settings separately for **Production** and **Preview** (an
 
 | Variable | Production | Preview | Purpose |
 |---|---|---|---|
-| `VITE_ENABLE_MSW` | `true` (until the Supabase stage) | `true` | mock backend in the browser |
+| `VITE_ENABLE_MSW` | `true` until the Supabase rollout, then `false` | `true` | mock backend in the browser |
 | `VITE_API_CHAOS` | `false` | optional `true` | random API errors for testing |
 | `VITE_APPINSIGHTS_CONNECTION_STRING` | set | empty | Application Insights resource (meant for browsers, not a secret) |
 | `VITE_APP_VERSION` | commit SHA | commit SHA | reported to Application Insights to link errors with a deployment |
