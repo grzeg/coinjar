@@ -50,7 +50,8 @@ Steps marked (manual) are done by the user in a web console.
 6. (manual) Both users sign in once.
 7. (manual) Turn new sign-ups off, then run `create_household` in the SQL editor.
 
-## Open questions
+## Backups and plan
 
-- Backups: the free plan is assumed to need our own export. Verify and decide before rollout.
-- The free plan pauses a project after a week of low activity. Accept it or pay; decide before rollout.
+- Free plan. The budget is entered daily, so pausing for inactivity is not expected to matter.
+- The free plan has no backups. A scheduled GitHub Actions workflow in a separate **private** repository dumps the database daily (`supabase db dump`); the connection string is a secret of that repository. Dumps are financial data and may hold auth tokens, so they never reach this public repository, its artifacts or its logs.
+- A restore from a dump is tried once before the backups are trusted. Set up as part of the rollout.
