@@ -71,3 +71,9 @@ alter table public.members enable row level security;
 alter table public.categories enable row level security;
 alter table public.transactions enable row level security;
 alter table public.budget_plan_entries enable row level security;
+
+-- RLS does not cover TRUNCATE, and the default privileges grant it (with
+-- REFERENCES and TRIGGER) to the client roles. Stage S2 grants what is needed.
+revoke all on all tables in schema public from anon, authenticated;
+alter default privileges in schema public
+  revoke all on tables from anon, authenticated;

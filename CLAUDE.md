@@ -381,6 +381,8 @@ The seed also generates a plan and ~40 sample transactions for the current and p
 
 ### 14.4. Database schema (draft of the first migration)
 
+The draft shows the shape only; the migrations in `supabase/migrations` are the source of truth.
+
 ```sql
 create table public.households (
   id uuid primary key default gen_random_uuid(),
