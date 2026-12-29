@@ -438,6 +438,7 @@ create table public.budget_plan_entries (
 Notes:
 
 - `on delete restrict` on categories enforces the "archive, don't delete" rule at the database level.
+- References between tables use composite keys with `household_id`, so a row can never point into another household.
 - `order` is a reserved word in SQL, hence `sort_order`; the mapper translates it to `order` in the domain model.
 - `month` is stored as a `date` (e.g. `2026-09-01`); the mapper converts it to `'YYYY-MM'`.
 - Rules that are harder to express as constraints (max 2 category levels, transactions only on leaves, subcategory type matching its parent) are checked by Zod in the app and eventually also by a database trigger. The app must not assume the database will accept arbitrary data.

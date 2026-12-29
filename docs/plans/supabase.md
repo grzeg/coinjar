@@ -26,7 +26,7 @@ E-mail addresses of real users never appear in the repository (it is public).
 ## Stages (one pull request each)
 
 1. **S1 Infrastructure**: update the Supabase CLI, `supabase/` folder, Nx project, first migration, sample `seed.sql`, generated types.
-2. **S2 RLS**: explicit grants (`select, insert, update, delete` to `authenticated` only, nothing to `anon`), policies, `is_household_member` in a non-exposed `private` schema, `create_household`, pgTAP tests (an outsider can neither read nor write; `anon` has no table access).
+2. **S2 RLS**: explicit grants to `authenticated` only, nothing to `anon` (`select, insert, update, delete` on `members`, `categories`, `transactions`, `budget_plan_entries`; `select` on `households` and `household_members`), policies, `is_household_member` in a non-exposed `private` schema, `create_household`, pgTAP tests (an outsider can neither read nor write; `anon` has no table access).
 3. **S3 Data access**: client, mappers, Zod validation, `VITE_DATA_SOURCE=msw | supabase` (default `msw`; the Supabase variables are required only for `supabase`, so previews keep building).
 4. **S4 Auth**: `libs/budget/feature-auth`, `useSession`, route guards that apply only when the source is `supabase`, sign-out with `queryClient.clear()`.
 5. **S6 E2E**: Playwright against local Supabase, household isolation scenario.
@@ -46,7 +46,7 @@ Steps marked (manual) are done by the user in a web console.
 1. (manual) Create the Supabase cloud project in an EU region.
 2. (manual) Create a Google OAuth web client; its redirect URI is the project's `/auth/v1/callback`. Put the client ID and secret into Supabase. The secret never goes into the repository or a `VITE_*` variable.
 3. (manual) Set the Site URL and redirect allow list to the production URL.
-4. Apply migrations with the deployment job.
+4. (manual) Create the GitHub environment restricted to `main` and add the access token, database password and project ref as its secrets. Then start the deployment job by hand (`workflow_dispatch`) to apply the migrations.
 5. (manual) Disable the Email provider and check that anonymous sign-ins are off. This comes before the publishable key is published.
 6. (manual) Set the Vercel Production variables `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_DATA_SOURCE=supabase` and `VITE_ENABLE_MSW=false`, then redeploy.
 7. (manual) Both users sign in once.
