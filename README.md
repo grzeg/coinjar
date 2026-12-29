@@ -16,7 +16,7 @@ Work goes one module at a time. **Module 1, household budget (`scope:budget`):**
 
 - **Done:** Nx workspace with enforced module boundaries, domain model and utilities, mock API (MSW) with TanStack Query, design system in Storybook, categories, transactions with optimistic updates, monthly plan and dashboard, daily grid, yearly summary, Playwright scenarios for the critical paths, CI with required checks, and monitoring code (Application Insights adapter, route error page, `transaction_created` event).
 - **Next:** connect a real Azure Application Insights resource (nothing is sent until a connection string is set), then the next module once it is specified.
-- **Not started:** a real backend (the app uses MSW with `localStorage` for now).
+- **In progress:** a Supabase backend with Google sign-in ([plan](docs/plans/supabase.md)). The app still uses MSW with `localStorage`.
 
 ## Stack
 
@@ -56,6 +56,17 @@ Requires Node 24 (see `.nvmrc`; `fnm use` or `nvm use`) and pnpm through Corepac
 pnpm install
 cp .env.example .env.local
 pnpm nx serve coinjar-web            # http://localhost:4200
+```
+
+## Local database
+
+Needs Docker and the Supabase CLI (`brew install supabase/tap/supabase`). The stack uses ports 563xx.
+
+```bash
+pnpm nx run supabase:start          # Postgres, Auth, API, Studio
+pnpm nx run supabase:reset          # migrations + seed from scratch
+pnpm nx run supabase:gen-types      # database.types.ts after a schema change
+pnpm nx run supabase:stop
 ```
 
 ## Common commands

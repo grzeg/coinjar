@@ -1,0 +1,21 @@
+{
+  "name": "supabase",
+  "$schema": "../node_modules/nx/schemas/project-schema.json",
+  "targets": {
+    "start": {
+      "command": "supabase start"
+    },
+    "stop": {
+      "command": "supabase stop"
+    },
+    "reset": {
+      "command": "supabase db reset"
+    },
+    "gen-types": {
+      "command": "supabase gen types typescript --local --schema public > libs/budget/data-access/src/lib/supabase/database.types.tmp && mv libs/budget/data-access/src/lib/supabase/database.types.tmp libs/budget/data-access/src/lib/supabase/database.types.ts && prettier --write libs/budget/data-access/src/lib/supabase/database.types.ts"
+    },
+    "migration-new": {
+      "command": "supabase migration new"
+    }
+  }
+}
