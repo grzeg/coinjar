@@ -474,6 +474,7 @@ create policy "household members manage transactions"
 grant select, insert, update, delete on public.transactions to authenticated;
 revoke all on public.transactions from anon;
 -- same for: categories, members, budget_plan_entries, households (select)
+-- transactions: insert and update are column grants (no created_by / created_at)
 ```
 
 - `household_members`: a user sees only their own memberships.

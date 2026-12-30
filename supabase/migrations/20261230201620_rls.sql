@@ -19,8 +19,14 @@ grant execute on function private.is_household_member(uuid) to authenticated;
 -- anon gets nothing; the previous migration already revoked the defaults.
 grant select on public.households, public.household_members to authenticated;
 grant select, insert, update, delete
-  on public.members, public.categories, public.transactions, public.budget_plan_entries
+  on public.members, public.categories, public.budget_plan_entries
   to authenticated;
+-- Column grants: created_by and created_at always come from their defaults,
+-- and a row's id and household never change.
+grant select, delete on public.transactions to authenticated;
+grant insert (id, household_id, date, amount, category_id, note, member_id),
+  update (date, amount, category_id, note, member_id)
+  on public.transactions to authenticated;
 
 create policy "members read their household"
   on public.households for select to authenticated

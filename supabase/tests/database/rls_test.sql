@@ -1,7 +1,7 @@
 -- Grants, RLS policies and referential rules. Everything is rolled back.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(34);
+select plan(75);
 
 insert into auth.users (id, email) values
   ('a0000000-0000-4000-8000-000000000001', 'insider@example.com'),
@@ -23,6 +23,26 @@ insert into public.transactions (household_id, date, amount, category_id, member
    'd0000000-0000-4000-8000-000000000001', 'c0000000-0000-4000-8000-000000000001');
 insert into public.budget_plan_entries (household_id, month, category_id, planned) values
   ('b0000000-0000-4000-8000-000000000001', '2026-09-01', 'd0000000-0000-4000-8000-000000000001', 500);
+
+-- Exact policies and privileges: an extra one must fail the test.
+select policies_are('public', 'households', array['members read their household']);
+select policies_are('public', 'household_members', array['users read their own memberships']);
+select policies_are('public', 'members', array['household members manage members']);
+select policies_are('public', 'categories', array['household members manage categories']);
+select policies_are('public', 'transactions', array['household members manage transactions']);
+select policies_are('public', 'budget_plan_entries', array['household members manage the plan']);
+
+select table_privs_are('public', t, 'anon', array[]::text[])
+from unnest(array['households', 'household_members', 'members', 'categories', 'transactions', 'budget_plan_entries']) as t;
+select table_privs_are('public', 'households', 'authenticated', array['SELECT']);
+select table_privs_are('public', 'household_members', 'authenticated', array['SELECT']);
+select table_privs_are('public', 'members', 'authenticated', array['SELECT', 'INSERT', 'UPDATE', 'DELETE']);
+select table_privs_are('public', 'categories', 'authenticated', array['SELECT', 'INSERT', 'UPDATE', 'DELETE']);
+select table_privs_are('public', 'budget_plan_entries', 'authenticated', array['SELECT', 'INSERT', 'UPDATE', 'DELETE']);
+select table_privs_are('public', 'transactions', 'authenticated', array['SELECT', 'DELETE']);
+select schema_privs_are('private', 'anon', array[]::text[]);
+select schema_privs_are('private', 'authenticated', array['USAGE']);
+select ok(not has_function_privilege('anon', 'private.is_household_member(uuid)', 'execute'), 'anon cannot execute is_household_member');
 
 -- anon holds no grant at all.
 set local role anon;
@@ -58,14 +78,27 @@ select throws_ok($$insert into public.budget_plan_entries (household_id, month, 
   values ('b0000000-0000-4000-8000-000000000001', '2026-10-01', 'd0000000-0000-4000-8000-000000000001', 1)$$,
   '42501', null, 'outsider cannot add a plan entry');
 
-select is_empty($$update public.members set name = 'X' where household_id = 'b0000000-0000-4000-8000-000000000001' returning 1$$, 'outsider updates no members');
-select is_empty($$update public.categories set name = 'X' where household_id = 'b0000000-0000-4000-8000-000000000001' returning 1$$, 'outsider updates no categories');
-select is_empty($$update public.transactions set amount = 1 where household_id = 'b0000000-0000-4000-8000-000000000001' returning 1$$, 'outsider updates no transactions');
-select is_empty($$update public.budget_plan_entries set planned = 1 where household_id = 'b0000000-0000-4000-8000-000000000001' returning 1$$, 'outsider updates no plan');
-select is_empty($$delete from public.members where household_id = 'b0000000-0000-4000-8000-000000000001' returning 1$$, 'outsider deletes no members');
-select is_empty($$delete from public.categories where household_id = 'b0000000-0000-4000-8000-000000000001' returning 1$$, 'outsider deletes no categories');
-select is_empty($$delete from public.transactions where household_id = 'b0000000-0000-4000-8000-000000000001' returning 1$$, 'outsider deletes no transactions');
-select is_empty($$delete from public.budget_plan_entries where household_id = 'b0000000-0000-4000-8000-000000000001' returning 1$$, 'outsider deletes no plan');
+-- Writes without WHERE or RETURNING do not involve the SELECT policy, so only
+-- the UPDATE and DELETE policies protect the other household here.
+select lives_ok($$update public.members set name = 'X'$$, 'blind update: members');
+select lives_ok($$update public.categories set color = '#000000'$$, 'blind update: categories');
+select lives_ok($$update public.transactions set amount = 1$$, 'blind update: transactions');
+select lives_ok($$update public.budget_plan_entries set planned = 1$$, 'blind update: plan');
+select lives_ok($$delete from public.transactions$$, 'blind delete: transactions');
+select lives_ok($$delete from public.budget_plan_entries$$, 'blind delete: plan');
+select lives_ok($$delete from public.members$$, 'blind delete: members');
+select lives_ok($$delete from public.categories$$, 'blind delete: categories');
+
+reset role;
+select results_eq($$select name from public.members where household_id = 'b0000000-0000-4000-8000-000000000001'$$,
+  array['A'], 'members untouched');
+select results_eq($$select name, color from public.categories where household_id = 'b0000000-0000-4000-8000-000000000001'$$,
+  $$values ('Food', null::text)$$, 'categories untouched');
+select results_eq($$select amount from public.transactions where household_id = 'b0000000-0000-4000-8000-000000000001'$$,
+  array[100::bigint], 'transactions untouched');
+select results_eq($$select planned from public.budget_plan_entries where household_id = 'b0000000-0000-4000-8000-000000000001'$$,
+  array[500::bigint], 'plan untouched');
+set local role authenticated;
 
 -- A household member.
 set local request.jwt.claims = '{"sub": "a0000000-0000-4000-8000-000000000001", "role": "authenticated"}';
@@ -75,6 +108,36 @@ select results_eq($$select count(*) from public.transactions$$, array[1::bigint]
 select results_eq($$insert into public.transactions (household_id, date, amount, category_id)
   values ('b0000000-0000-4000-8000-000000000001', '2026-09-02', 200, 'd0000000-0000-4000-8000-000000000001')
   returning created_by$$, array['a0000000-0000-4000-8000-000000000001'::uuid], 'member adds a transaction');
+select results_eq($$update public.transactions set amount = 300 where amount = 200 returning amount$$,
+  array[300::bigint], 'member updates a transaction');
+select results_eq($$delete from public.transactions where amount = 300 returning amount$$,
+  array[300::bigint], 'member deletes a transaction');
+select throws_ok($$insert into public.transactions (household_id, date, amount, category_id, created_by)
+  values ('b0000000-0000-4000-8000-000000000001', '2026-09-02', 1, 'd0000000-0000-4000-8000-000000000001',
+    'a0000000-0000-4000-8000-000000000002')$$, '42501', null, 'created_by cannot be forged');
+select throws_ok($$update public.transactions set created_at = now()$$, '42501', null, 'created_at cannot be changed');
+
+select results_eq($$insert into public.members (household_id, name)
+  values ('b0000000-0000-4000-8000-000000000001', 'B') returning name$$, array['B'], 'member adds a member');
+select results_eq($$select count(*) from public.members$$, array[2::bigint], 'member reads members');
+select results_eq($$update public.members set name = 'C' where name = 'B' returning name$$, array['C'], 'member updates a member');
+select results_eq($$delete from public.members where name = 'C' returning name$$, array['C'], 'member deletes a member');
+
+select results_eq($$insert into public.categories (household_id, name, type)
+  values ('b0000000-0000-4000-8000-000000000001', 'Car', 'expense') returning name$$, array['Car'], 'member adds a category');
+select results_eq($$select count(*) from public.categories$$, array[2::bigint], 'member reads categories');
+select results_eq($$update public.categories set name = 'Fuel' where name = 'Car' returning name$$, array['Fuel'], 'member updates a category');
+select results_eq($$delete from public.categories where name = 'Fuel' returning name$$, array['Fuel'], 'member deletes a category');
+
+select results_eq($$insert into public.budget_plan_entries (household_id, month, category_id, planned)
+  values ('b0000000-0000-4000-8000-000000000001', '2026-10-01', 'd0000000-0000-4000-8000-000000000001', 700)
+  returning planned$$, array[700::bigint], 'member adds a plan entry');
+select results_eq($$select count(*) from public.budget_plan_entries$$, array[2::bigint], 'member reads the plan');
+select results_eq($$update public.budget_plan_entries set planned = 800 where month = '2026-10-01' returning planned$$,
+  array[800::bigint], 'member updates a plan entry');
+select results_eq($$delete from public.budget_plan_entries where month = '2026-10-01' returning planned$$,
+  array[800::bigint], 'member deletes a plan entry');
+
 select throws_ok($$update public.transactions set household_id = 'b0000000-0000-4000-8000-000000000002',
   category_id = 'd0000000-0000-4000-8000-000000000002', member_id = null$$,
   '42501', null, 'member cannot move rows into another household');
@@ -93,7 +156,7 @@ select throws_ok($$delete from public.categories where id = 'd0000000-0000-4000-
 delete from public.members where id = 'c0000000-0000-4000-8000-000000000001';
 select results_eq($$select count(*) from public.transactions
   where household_id = 'b0000000-0000-4000-8000-000000000001' and member_id is null$$,
-  array[2::bigint], 'deleting a member keeps the transactions');
+  array[1::bigint], 'deleting a member keeps the transactions');
 
 select * from finish();
 rollback;

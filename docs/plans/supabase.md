@@ -26,7 +26,7 @@ E-mail addresses of real users never appear in the repository (it is public).
 ## Stages (one pull request each)
 
 1. **S1 Infrastructure**: update the Supabase CLI, `supabase/` folder, Nx project, first migration, sample `seed.sql`, generated types.
-2. **S2 RLS**: explicit grants to `authenticated` only, nothing to `anon` (`select, insert, update, delete` on `members`, `categories`, `transactions`, `budget_plan_entries`; `select` on `households` and `household_members`), policies, `is_household_member` in a non-exposed `private` schema, `create_household`, pgTAP tests (an outsider can neither read nor write; `anon` has no table access).
+2. **S2 RLS**: explicit grants to `authenticated` only, nothing to `anon` (`select, insert, update, delete` on `members`, `categories`, `transactions`, `budget_plan_entries`; `select` on `households` and `household_members`; on `transactions` `insert` and `update` are column grants, so `created_by` and `created_at` cannot be set by a client and `household_id` cannot change), policies, `is_household_member` in a non-exposed `private` schema, `create_household`, pgTAP tests (an outsider can neither read nor write; `anon` has no table access).
 3. **S3 Data access**: client, mappers, Zod validation, `VITE_DATA_SOURCE=msw | supabase` (default `msw`; the Supabase variables are required only for `supabase`, so previews keep building).
 4. **S4 Auth**: `libs/budget/feature-auth`, `useSession`, route guards that apply only when the source is `supabase`, sign-out with `queryClient.clear()`.
 5. **S6 E2E**: Playwright against local Supabase, household isolation scenario.
