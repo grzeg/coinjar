@@ -16,6 +16,9 @@
     },
     "migration-new": {
       "command": "supabase migration new"
+    },
+    "test-db": {
+      "command": "supabase test db"
     }
   }
 }

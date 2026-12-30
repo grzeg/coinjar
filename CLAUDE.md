@@ -371,7 +371,7 @@ The seed also generates a plan and ~40 sample transactions for the current and p
 
 ### 14.3. Structure and environment
 
-- A `supabase/` folder at the repo root (the Supabase CLI default layout: `migrations/`, `seed.sql`, `config.toml`), wrapped as an Nx project `supabase` with `start`, `stop`, `reset`, `gen-types`, `migration-new` targets.
+- A `supabase/` folder at the repo root (the Supabase CLI default layout: `migrations/`, `seed.sql`, `config.toml`), wrapped as an Nx project `supabase` with `start`, `stop`, `reset`, `gen-types`, `migration-new`, `test-db` targets.
 - Locally: `supabase start` (Docker). Production: a Supabase cloud project with the same migrations.
 - Deployment: `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` set in Vercel per environment (Previews stay on MSW); `VITE_ENABLE_MSW` turned off in Production. Migrations are applied by a GitHub Actions job (`supabase db push`) on merge to `main`, before or together with the Vercel production deployment — never manually.
 - **The schema changes only through migrations in the repo**, never by clicking in the dashboard.
@@ -477,7 +477,7 @@ revoke all on public.transactions from anon;
 ```
 
 - `household_members`: a user sees only their own memberships.
-- One household is created by hand with `create_household(name, user_emails)`, which links the existing users and inserts the default categories (seed from section 13). `execute` is revoked from client roles.
+- One household is created by hand with `private.create_household(name, user_emails)`, which links the existing users and inserts the default categories (seed from section 13). `execute` is revoked from client roles.
 - Inviting other users is out of scope for the first version.
 - RLS policies have tests (pgTAP via `supabase test db`) verifying that a user outside the household can neither read nor modify its data.
 
@@ -542,9 +542,11 @@ Triggers: `pull_request` and `push` to `main`.
 - Optional: Storybook build as a check (`nx build-storybook shared-ui`) so broken stories fail the PR.
 - Optional: Nx Cloud remote cache to speed up CI (`NX_CLOUD_ACCESS_TOKEN` as a GitHub secret).
 
+- Job `db`: starts the local Supabase database (migrations and seed) and runs the pgTAP tests (`supabase test db`).
+
 - Job `storybook`: installs Chromium (cached) and runs `pnpm nx affected -t test-storybook build-storybook` (every story: render, `play`, a11y).
 
-Required status checks on `main`: `quality`, `commitlint`, `e2e`, `storybook`.
+Required status checks on `main`: `quality`, `commitlint`, `e2e`, `storybook`, `db`.
 
 ### 15.4. Vercel project settings
 

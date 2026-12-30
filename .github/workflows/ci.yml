@@ -111,6 +111,20 @@ jobs:
       # Runs every story (render, play function, a11y) in Chromium, then builds Storybook.
       - run: pnpm nx affected -t test-storybook build-storybook
 
+  # Migrations apply to an empty database and the RLS policies hold (pgTAP).
+  db:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: supabase/setup-cli@v3
+        with:
+          version: 3.8.0
+
+      - run: supabase db start
+
+      - run: supabase test db
+
   e2e:
     runs-on: ubuntu-latest
     steps:
