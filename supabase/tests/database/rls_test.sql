@@ -1,7 +1,7 @@
 -- Grants, RLS policies and referential rules. Everything is rolled back.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(75);
+select plan(76);
 
 insert into auth.users (id, email) values
   ('a0000000-0000-4000-8000-000000000001', 'insider@example.com'),
@@ -40,6 +40,24 @@ select table_privs_are('public', 'members', 'authenticated', array['SELECT', 'IN
 select table_privs_are('public', 'categories', 'authenticated', array['SELECT', 'INSERT', 'UPDATE', 'DELETE']);
 select table_privs_are('public', 'budget_plan_entries', 'authenticated', array['SELECT', 'INSERT', 'UPDATE', 'DELETE']);
 select table_privs_are('public', 'transactions', 'authenticated', array['SELECT', 'DELETE']);
+-- table_privs_are does not see column grants: list every explicit one.
+select set_eq($$
+  select c.relname::text, a.attname::text, acl.grantee::regrole::text, acl.privilege_type
+  from pg_attribute as a
+  join pg_class as c on c.oid = a.attrelid
+  cross join lateral aclexplode(a.attacl) as acl
+  where c.relnamespace = 'public'::regnamespace
+$$, $$
+  select 'transactions' as tbl, col, 'authenticated' as grantee, privilege
+  from (values
+    ('amount', 'INSERT'), ('amount', 'UPDATE'),
+    ('category_id', 'INSERT'), ('category_id', 'UPDATE'),
+    ('date', 'INSERT'), ('date', 'UPDATE'),
+    ('household_id', 'INSERT'), ('id', 'INSERT'),
+    ('member_id', 'INSERT'), ('member_id', 'UPDATE'),
+    ('note', 'INSERT'), ('note', 'UPDATE')
+  ) as expected (col, privilege)
+$$, 'only transactions has column grants');
 select schema_privs_are('private', 'anon', array[]::text[]);
 select schema_privs_are('private', 'authenticated', array['USAGE']);
 select ok(not has_function_privilege('anon', 'private.is_household_member(uuid)', 'execute'), 'anon cannot execute is_household_member');
@@ -145,11 +163,14 @@ select throws_ok($$update public.households set name = 'X'$$, '42501', null, 'me
 
 -- Referential rules hold even for the table owner.
 reset role;
+-- A fresh one: the blind delete above removed the outsider's own category.
+insert into public.categories (id, household_id, name, type) values
+  ('d0000000-0000-4000-8000-000000000003', 'b0000000-0000-4000-8000-000000000002', 'Home', 'expense');
 select throws_ok($$insert into public.transactions (household_id, date, amount, category_id)
-  values ('b0000000-0000-4000-8000-000000000001', '2026-09-03', 1, 'd0000000-0000-4000-8000-000000000002')$$,
+  values ('b0000000-0000-4000-8000-000000000001', '2026-09-03', 1, 'd0000000-0000-4000-8000-000000000003')$$,
   '23503', null, 'a transaction cannot use a category of another household');
 select throws_ok($$insert into public.categories (household_id, name, type, parent_id)
-  values ('b0000000-0000-4000-8000-000000000001', 'X', 'expense', 'd0000000-0000-4000-8000-000000000002')$$,
+  values ('b0000000-0000-4000-8000-000000000001', 'X', 'expense', 'd0000000-0000-4000-8000-000000000003')$$,
   '23503', null, 'a category cannot have a parent in another household');
 select throws_ok($$delete from public.categories where id = 'd0000000-0000-4000-8000-000000000001'$$,
   '23503', null, 'a used category cannot be deleted');
