@@ -21,12 +21,12 @@ E-mail addresses of real users never appear in the repository (it is public).
 
 ### Household setup
 
-`create_household(name text, user_emails text[])` creates the household, links the existing users to it and inserts the default categories. It raises and creates nothing unless every address matches exactly one existing user, and it refuses to run when a household already exists. `execute` is revoked from `public`, `anon`, `authenticated` and `service_role`, so the app and the API keys cannot call it; it is run by hand in the Supabase SQL editor. This replaces the client-callable `create_household(name)` RPC from the first draft, which would have let each user end up in a separate household.
+`private.create_household(name text, user_emails text[])` (in the schema the Data API does not expose; the first address becomes the owner) creates the household, links the existing users to it and inserts the default categories. It raises and creates nothing unless every address matches exactly one existing user, and it refuses to run when a household already exists. `execute` is revoked from `public`, `anon`, `authenticated` and `service_role`, so the app and the API keys cannot call it; it is run by hand in the Supabase SQL editor. This replaces the client-callable `create_household(name)` RPC from the first draft, which would have let each user end up in a separate household.
 
 ## Stages (one pull request each)
 
 1. **S1 Infrastructure**: update the Supabase CLI, `supabase/` folder, Nx project, first migration, sample `seed.sql`, generated types.
-2. **S2 RLS**: explicit grants to `authenticated` only, nothing to `anon` (`select, insert, update, delete` on `members`, `categories`, `transactions`, `budget_plan_entries`; `select` on `households` and `household_members`), policies, `is_household_member` in a non-exposed `private` schema, `create_household`, pgTAP tests (an outsider can neither read nor write; `anon` has no table access).
+2. **S2 RLS**: explicit grants to `authenticated` only, nothing to `anon` (`select, insert, update, delete` on `members`, `categories`, `transactions`, `budget_plan_entries`; `select` on `households` and `household_members`; on `transactions` `insert` and `update` are column grants, so `created_by` and `created_at` cannot be set by a client and `household_id` cannot change), policies, `is_household_member` in a non-exposed `private` schema, `create_household`, pgTAP tests (an outsider can neither read nor write; `anon` has no table access).
 3. **S3 Data access**: client, mappers, Zod validation, `VITE_DATA_SOURCE=msw | supabase` (default `msw`; the Supabase variables are required only for `supabase`, so previews keep building).
 4. **S4 Auth**: `libs/budget/feature-auth`, `useSession`, route guards that apply only when the source is `supabase`, sign-out with `queryClient.clear()`.
 5. **S6 E2E**: Playwright against local Supabase, household isolation scenario.
@@ -50,7 +50,7 @@ Steps marked (manual) are done by the user in a web console.
 5. (manual) Disable the Email provider and check that anonymous sign-ins are off. This comes before the publishable key is published.
 6. (manual) Set the Vercel Production variables `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_DATA_SOURCE=supabase` and `VITE_ENABLE_MSW=false`, then redeploy.
 7. (manual) Both users sign in once.
-8. (manual) Check that `auth.users` holds only the two expected accounts, turn new sign-ups off, then run `create_household` in the SQL editor.
+8. (manual) Check that `auth.users` holds only the two expected accounts, turn new sign-ups off, then run `select private.create_household(...)` in the SQL editor.
 
 ## Backups and plan
 
