@@ -1,7 +1,7 @@
 -- Grants, RLS policies and referential rules. Everything is rolled back.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(76);
+select plan(78);
 
 insert into auth.users (id, email) values
   ('a0000000-0000-4000-8000-000000000001', 'insider@example.com'),
@@ -172,6 +172,15 @@ select throws_ok($$insert into public.transactions (household_id, date, amount, 
 select throws_ok($$insert into public.categories (household_id, name, type, parent_id)
   values ('b0000000-0000-4000-8000-000000000001', 'X', 'expense', 'd0000000-0000-4000-8000-000000000003')$$,
   '23503', null, 'a category cannot have a parent in another household');
+insert into public.members (id, household_id, name) values
+  ('c0000000-0000-4000-8000-000000000002', 'b0000000-0000-4000-8000-000000000002', 'Z');
+select throws_ok($$insert into public.transactions (household_id, date, amount, category_id, member_id)
+  values ('b0000000-0000-4000-8000-000000000001', '2026-09-03', 1, 'd0000000-0000-4000-8000-000000000001',
+    'c0000000-0000-4000-8000-000000000002')$$,
+  '23503', null, 'a transaction cannot use a member of another household');
+select throws_ok($$insert into public.budget_plan_entries (household_id, month, category_id, planned)
+  values ('b0000000-0000-4000-8000-000000000001', '2026-09-01', 'd0000000-0000-4000-8000-000000000003', 1)$$,
+  '23503', null, 'a plan entry cannot use a category of another household');
 select throws_ok($$delete from public.categories where id = 'd0000000-0000-4000-8000-000000000001'$$,
   '23503', null, 'a used category cannot be deleted');
 delete from public.members where id = 'c0000000-0000-4000-8000-000000000001';
