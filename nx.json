@@ -86,7 +86,10 @@
         "^production",
         { "externalDependencies": ["vite"] },
         { "env": "VITE_ENABLE_MSW" },
-        { "env": "VITE_API_CHAOS" }
+        { "env": "VITE_API_CHAOS" },
+        { "env": "VITE_DATA_SOURCE" },
+        { "env": "VITE_SUPABASE_URL" },
+        { "env": "VITE_SUPABASE_PUBLISHABLE_KEY" }
       ]
     },
     "test": {

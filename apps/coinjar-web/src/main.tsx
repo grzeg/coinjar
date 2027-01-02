@@ -3,7 +3,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createBrowserRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
-import { startMockApi } from '@coinjar/budget-data-access';
+import { connectSupabase, startMockApi } from '@coinjar/budget-data-access';
 import { AppProviders } from './app/AppProviders';
 import { routes } from './app/routes';
 import { startMonitoring } from './monitoring/app-insights';
@@ -25,8 +25,10 @@ if (!rootElement) {
 const root = createRoot(rootElement);
 
 async function bootstrap() {
-  // The mock API must be up before the first request (CLAUDE.md section 3).
-  if (env.VITE_ENABLE_MSW) {
+  // The data source must be up before the first request (CLAUDE.md section 3).
+  if (env.supabase) {
+    await connectSupabase(env.supabase);
+  } else if (env.VITE_ENABLE_MSW) {
     await startMockApi({ chaos: env.VITE_API_CHAOS });
   }
 

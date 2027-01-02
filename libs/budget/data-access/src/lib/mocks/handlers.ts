@@ -1,15 +1,14 @@
 import {
-  categoryListSchema,
   categoryPatchSchema,
   monthKeySchema,
   newCategorySchema,
   newTransactionSchema,
-  getLeafCategories,
   type Category,
 } from '@coinjar/shared-domain';
 import { http, HttpResponse } from 'msw/http';
 import { delay } from 'msw/utils/delay';
 import { z } from 'zod';
+import { categoryListProblem, leafProblem } from '../rules';
 import type { MockDb } from './mock-db';
 
 export interface HandlerOptions {
@@ -41,24 +40,6 @@ export function createHandlers(db: MockDb, options: HandlerOptions) {
       return resolver(info);
     };
 
-  const categoryError = (list: Category[]) => {
-    const result = categoryListSchema.safeParse(list);
-    return result.success
-      ? null
-      : (result.error.issues[0]?.message ?? 'Invalid');
-  };
-
-  /** Transactions and plan entries need an existing, active leaf category. */
-  const leafProblem = (categoryId: string): string | null => {
-    const category = state.categories.find((c) => c.id === categoryId);
-    if (!category) return 'Kategoria nie istnieje';
-    if (category.archived) return 'Kategoria jest zarchiwizowana';
-    const isLeaf = getLeafCategories(state.categories).some(
-      (c) => c.id === categoryId,
-    );
-    return isLeaf ? null : 'Wybierz podkategorię, nie kategorię nadrzędną';
-  };
-
   return [
     http.get(
       '*/api/categories',
@@ -71,7 +52,7 @@ export function createHandlers(db: MockDb, options: HandlerOptions) {
         const body = newCategorySchema.safeParse(await request.json());
         if (!body.success) return error(422, z.prettifyError(body.error));
         const category: Category = { ...body.data, id: crypto.randomUUID() };
-        const problem = categoryError([...state.categories, category]);
+        const problem = categoryListProblem([...state.categories, category]);
         if (problem) return error(422, problem);
         state.categories.push(category);
         db.save();
@@ -87,7 +68,7 @@ export function createHandlers(db: MockDb, options: HandlerOptions) {
         const patch = categoryPatchSchema.safeParse(await request.json());
         if (!patch.success) return error(422, z.prettifyError(patch.error));
         const updated = { ...category, ...patch.data };
-        const problem = categoryError(
+        const problem = categoryListProblem(
           state.categories.map((c) => (c.id === category.id ? updated : c)),
         );
         if (problem) return error(422, problem);
@@ -146,7 +127,7 @@ export function createHandlers(db: MockDb, options: HandlerOptions) {
       route(async ({ request }) => {
         const body = newTransactionSchema.safeParse(await request.json());
         if (!body.success) return error(422, z.prettifyError(body.error));
-        const problem = leafProblem(body.data.categoryId);
+        const problem = leafProblem(state.categories, body.data.categoryId);
         if (problem) return error(422, problem);
         const transaction = { ...body.data, id: crypto.randomUUID() };
         state.transactions.push(transaction);
@@ -164,7 +145,7 @@ export function createHandlers(db: MockDb, options: HandlerOptions) {
         if (index === -1) return error(404, 'Nie znaleziono transakcji');
         const body = newTransactionSchema.safeParse(await request.json());
         if (!body.success) return error(422, z.prettifyError(body.error));
-        const problem = leafProblem(body.data.categoryId);
+        const problem = leafProblem(state.categories, body.data.categoryId);
         if (problem) return error(422, problem);
         const transaction = { ...body.data, id: String(params['id']) };
         state.transactions[index] = transaction;
@@ -207,7 +188,7 @@ export function createHandlers(db: MockDb, options: HandlerOptions) {
         if (!month.success || !body.success)
           return error(422, 'Nieprawidłowe dane planu');
         const categoryId = String(params['categoryId']);
-        const problem = leafProblem(categoryId);
+        const problem = leafProblem(state.categories, categoryId);
         if (problem) return error(422, problem);
         const entry = {
           month: month.data,

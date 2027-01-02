@@ -5,18 +5,13 @@ import {
   useQueryClient,
 } from '@tanstack/react-query';
 import { budgetKeys } from '../query/budget-keys';
-import {
-  createCategory,
-  deleteCategory,
-  getCategories,
-  updateCategory,
-} from './categories-api';
+import { budgetApi, type BudgetApi } from '../api/budget-api';
 import type { CategoryPatch } from '@coinjar/shared-domain';
 
 export const categoriesQueryOptions = () =>
   queryOptions({
     queryKey: budgetKeys.categories(),
-    queryFn: ({ signal }) => getCategories(signal),
+    queryFn: ({ signal }) => budgetApi().getCategories(signal),
   });
 
 export const useCategories = () => useQuery(categoriesQueryOptions());
@@ -29,21 +24,29 @@ function useInvalidateCategories() {
 
 export function useCreateCategory() {
   const invalidate = useInvalidateCategories();
-  return useMutation({ mutationFn: createCategory, onSuccess: invalidate });
+  return useMutation({
+    mutationFn: (input: Parameters<BudgetApi['createCategory']>[0]) =>
+      budgetApi().createCategory(input),
+    onSuccess: invalidate,
+  });
 }
 
 export function useUpdateCategory() {
   const invalidate = useInvalidateCategories();
   return useMutation({
     mutationFn: ({ id, patch }: { id: string; patch: CategoryPatch }) =>
-      updateCategory(id, patch),
+      budgetApi().updateCategory(id, patch),
     onSuccess: invalidate,
   });
 }
 
 export function useDeleteCategory() {
   const invalidate = useInvalidateCategories();
-  return useMutation({ mutationFn: deleteCategory, onSuccess: invalidate });
+  return useMutation({
+    mutationFn: (input: Parameters<BudgetApi['deleteCategory']>[0]) =>
+      budgetApi().deleteCategory(input),
+    onSuccess: invalidate,
+  });
 }
 
 /**
@@ -55,7 +58,9 @@ export function useBatchUpdateCategories() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (updates: { id: string; patch: CategoryPatch }[]) =>
-      Promise.all(updates.map(({ id, patch }) => updateCategory(id, patch))),
+      Promise.all(
+        updates.map(({ id, patch }) => budgetApi().updateCategory(id, patch)),
+      ),
     onSettled: () =>
       queryClient.invalidateQueries({ queryKey: budgetKeys.categories() }),
   });

@@ -25,6 +25,7 @@
   },
   "dependencies": {
     "@coinjar/shared-domain": "workspace:*",
-    "@coinjar/shared-util": "workspace:*"
+    "@coinjar/shared-util": "workspace:*",
+    "@supabase/supabase-js": "^2.121.0"
   }
 }

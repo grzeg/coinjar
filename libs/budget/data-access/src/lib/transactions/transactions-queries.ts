@@ -11,24 +11,18 @@ import type {
 } from '@coinjar/shared-domain';
 import { trackEvent } from '@coinjar/shared-util';
 import { budgetKeys } from '../query/budget-keys';
-import {
-  createTransaction,
-  deleteTransaction,
-  getTransactions,
-  getYearTransactions,
-  updateTransaction,
-} from './transactions-api';
+import { budgetApi, type BudgetApi } from '../api/budget-api';
 
 export const transactionsQueryOptions = (month: string) =>
   queryOptions({
     queryKey: budgetKeys.transactions(month),
-    queryFn: ({ signal }) => getTransactions(month, signal),
+    queryFn: ({ signal }) => budgetApi().getTransactions(month, signal),
   });
 
 export const yearTransactionsQueryOptions = (year: string) =>
   queryOptions({
     queryKey: budgetKeys.transactionsYear(year),
-    queryFn: ({ signal }) => getYearTransactions(year, signal),
+    queryFn: ({ signal }) => budgetApi().getYearTransactions(year, signal),
   });
 
 export const useYearTransactions = (year: string) =>
@@ -51,7 +45,8 @@ function useInvalidateTransactions() {
 export function useCreateTransaction() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: createTransaction,
+    mutationFn: (input: Parameters<BudgetApi['createTransaction']>[0]) =>
+      budgetApi().createTransaction(input),
     onMutate: async (transaction: NewTransaction) => {
       const queryKey = budgetKeys.transactions(transaction.date.slice(0, 7));
       // An in-flight refetch would overwrite the optimistic row.
@@ -95,7 +90,7 @@ export function useUpdateTransaction() {
     }: {
       id: string;
       transaction: NewTransaction;
-    }) => updateTransaction(id, transaction),
+    }) => budgetApi().updateTransaction(id, transaction),
     onSuccess: invalidate,
   });
 }
@@ -105,7 +100,8 @@ export function useDeleteTransaction() {
   const queryClient = useQueryClient();
   const queryKey = budgetKeys.transactionsAll();
   return useMutation({
-    mutationFn: deleteTransaction,
+    mutationFn: (input: Parameters<BudgetApi['deleteTransaction']>[0]) =>
+      budgetApi().deleteTransaction(input),
     onMutate: async (id: string) => {
       await queryClient.cancelQueries({ queryKey });
       const snapshots = queryClient.getQueriesData<Transaction[]>({ queryKey });
