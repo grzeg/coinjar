@@ -182,4 +182,142 @@ describe('Supabase API', () => {
     ]);
     expect(calls).toEqual(['upsert', `delete in.(${FUEL})`]);
   });
+
+  it('inserts a category with the household and snake_case columns', async () => {
+    let body: unknown;
+    server.use(
+      http.post(rest('categories'), async ({ request }) => {
+        body = await request.json();
+        return HttpResponse.json(categoryRow(FUEL, 'Myjnia', FOOD));
+      }),
+    );
+
+    await api.createCategory({
+      name: 'Myjnia',
+      type: 'expense',
+      parentId: FOOD,
+      order: 3,
+      archived: false,
+    });
+
+    expect(body).toEqual({
+      household_id: HOUSEHOLD,
+      name: 'Myjnia',
+      type: 'expense',
+      parent_id: FOOD,
+      sort_order: 3,
+      archived: false,
+      color: null,
+    });
+  });
+
+  it('patches only the given category columns', async () => {
+    let body: unknown;
+    server.use(
+      http.patch(rest('categories'), async ({ request }) => {
+        body = await request.json();
+        return HttpResponse.json(categoryRow(FUEL, 'Paliwo'));
+      }),
+    );
+
+    await api.updateCategory(FUEL, { order: 5 });
+
+    expect(body).toEqual({ sort_order: 5 });
+  });
+
+  it('updates a transaction without moving it to another household', async () => {
+    let body: unknown;
+    server.use(
+      http.patch(rest('transactions'), async ({ request }) => {
+        body = await request.json();
+        return HttpResponse.json(transactionRow(1));
+      }),
+    );
+
+    await api.updateTransaction(transactionRow(1).id, {
+      date: '2026-09-24',
+      amount: 1250,
+      categoryId: COFFEE,
+    });
+
+    expect(body).not.toHaveProperty('household_id');
+    expect(body).toMatchObject({ note: null, category_id: COFFEE });
+  });
+
+  it('reports a transaction that is already gone as 404', async () => {
+    server.use(
+      http.delete(rest('transactions'), () =>
+        HttpResponse.json(
+          { code: 'PGRST116', message: 'no rows' },
+          { status: 406 },
+        ),
+      ),
+    );
+
+    await expect(
+      api.deleteTransaction(transactionRow(1).id),
+    ).rejects.toMatchObject({ status: 404 });
+  });
+
+  it('upserts a plan entry on its primary key', async () => {
+    let conflict: string | null = null;
+    server.use(
+      http.post(rest('budget_plan_entries'), ({ request }) => {
+        conflict = new URL(request.url).searchParams.get('on_conflict');
+        return HttpResponse.json({
+          household_id: HOUSEHOLD,
+          month: '2026-09-01',
+          category_id: COFFEE,
+          planned: 500,
+        });
+      }),
+    );
+
+    const entry = { month: '2026-09', categoryId: COFFEE, planned: 500 };
+
+    await expect(api.setPlanEntry(entry)).resolves.toEqual(entry);
+    expect(conflict).toBe('household_id,month,category_id');
+  });
+
+  it('asks for a whole calendar year', async () => {
+    let dates: string[] = [];
+    server.use(
+      http.get(rest('transactions'), ({ request }) => {
+        dates = new URL(request.url).searchParams.getAll('date');
+        return page([]);
+      }),
+    );
+
+    await api.getYearTransactions('2026');
+
+    expect(dates).toEqual(['gte.2026-01-01', 'lt.2027-01-01']);
+  });
+
+  it('deletes nothing when writing the copied plan fails', async () => {
+    let deleted = false;
+    server.use(
+      http.get(rest('budget_plan_entries'), () =>
+        page([
+          {
+            household_id: HOUSEHOLD,
+            month: '2026-08-01',
+            category_id: COFFEE,
+            planned: 500,
+          },
+        ]),
+      ),
+      http.post(rest('budget_plan_entries'), () =>
+        HttpResponse.json({ code: 'XX000', message: 'boom' }, { status: 500 }),
+      ),
+      http.delete(rest('budget_plan_entries'), () => {
+        deleted = true;
+        return HttpResponse.json([]);
+      }),
+    );
+
+    await expect(api.copyPlan('2026-09', '2026-08')).rejects.toMatchObject({
+      status: 500,
+    });
+    expect(deleted).toBe(false);
+  });
 });

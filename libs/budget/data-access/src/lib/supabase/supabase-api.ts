@@ -26,7 +26,7 @@ const PAGE_SIZE = 1000;
 
 // Database messages are not shown: they are English and can quote row values.
 const ERRORS: Record<string, [status: number, message: string]> = {
-  '23503': [409, 'Kategoria jest używana: zarchiwizuj ją zamiast usuwać'],
+  '23503': [409, 'Powiązana pozycja nie istnieje albo jest w użyciu'],
   '23505': [422, 'Taka pozycja już istnieje'],
   '23514': [422, 'Nieprawidłowe dane'],
   '42501': [403, 'Brak dostępu'],
@@ -40,17 +40,20 @@ interface Result<Data> {
   count?: number | null;
 }
 
+// On delete, a foreign key violation means the category is still used.
+const DELETE_USED_CATEGORY: typeof ERRORS = {
+  '23503': [409, 'Kategoria jest używana: zarchiwizuj ją zamiast usuwać'],
+};
+
 /** supabase-js returns errors instead of throwing them. */
-function unwrap<Data>({
-  data,
-  error,
-  status,
-}: Result<Data>): NonNullable<Data> {
+function unwrap<Data>(
+  { data, error, status }: Result<Data>,
+  overrides: typeof ERRORS = {},
+): NonNullable<Data> {
   if (error || data === null || data === undefined) {
-    const [code, message] = ERRORS[error?.code ?? ''] ?? [
-      status,
-      'Błąd połączenia z bazą danych',
-    ];
+    const known = error?.code ?? '';
+    const [code, message] = overrides[known] ??
+      ERRORS[known] ?? [status, 'Błąd połączenia z bazą danych'];
     throw new ApiError(code, message);
   }
   return data;
@@ -181,6 +184,7 @@ export function createSupabaseApi(client: BudgetSupabaseClient): BudgetApi {
           .eq('id', id)
           .select('id')
           .single(),
+        DELETE_USED_CATEGORY,
       );
     },
 

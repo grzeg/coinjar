@@ -30,6 +30,17 @@ describe('parseEnv', () => {
     });
   });
 
+  it('turns the mock API off for the supabase source', () => {
+    const env = parseEnv({
+      VITE_DATA_SOURCE: 'supabase',
+      VITE_SUPABASE_URL: 'http://127.0.0.1:54321',
+      VITE_SUPABASE_PUBLISHABLE_KEY: 'test-key',
+      VITE_ENABLE_MSW: 'true',
+    });
+
+    expect(env.VITE_ENABLE_MSW).toBe(false);
+  });
+
   it('fails fast when the supabase source lacks its variables', () => {
     expect(() => parseEnv({ VITE_DATA_SOURCE: 'supabase' })).toThrow(
       /VITE_SUPABASE_PUBLISHABLE_KEY/,

@@ -35,7 +35,12 @@ const envSchema = variables.transform((env, ctx) => {
   } = env;
   if (source === 'msw') return { ...rest, supabase: undefined };
   if (url && publishableKey) {
-    return { ...rest, supabase: { url, publishableKey } };
+    // No mock API (and no "demo mode" notice) next to a real database.
+    return {
+      ...rest,
+      VITE_ENABLE_MSW: false,
+      supabase: { url, publishableKey },
+    };
   }
   for (const name of [
     'VITE_SUPABASE_URL',

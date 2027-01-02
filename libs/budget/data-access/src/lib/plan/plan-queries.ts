@@ -30,7 +30,8 @@ export function useCopyPlan() {
   return useMutation({
     mutationFn: ({ month, fromMonth }: { month: string; fromMonth: string }) =>
       budgetApi().copyPlan(month, fromMonth),
-    onSuccess: (_entries, { month }) =>
+    // Also after a failure: the copy may have been written partly.
+    onSettled: (_entries, _error, { month }) =>
       queryClient.invalidateQueries({ queryKey: budgetKeys.plan(month) }),
   });
 }
